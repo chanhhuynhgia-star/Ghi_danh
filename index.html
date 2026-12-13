@@ -452,7 +452,7 @@ body.split #sheetswrap{display:block}
 .cell{position:absolute;overflow:hidden}
 .cell .ch{position:absolute;left:0;width:100%;text-align:center;line-height:1;transform:translateY(-50%);white-space:pre}
 .cell .ch.rot{transform:translateY(-50%) rotate(90deg)}
-.cell .line{position:absolute;left:50%;top:50%;white-space:nowrap;line-height:1}
+.cell .line{position:absolute;left:50%;top:50%;white-space:nowrap;line-height:1;font-weight:400}
 .cell.slot{cursor:cell}
 body.guides .cell.slot{outline:.12mm dashed var(--guide-soft);outline-offset:-.12mm}
 .cell.slot:hover{background:var(--ink-wash)}
@@ -1999,7 +1999,7 @@ function tokenize(text){
 
 /* xếp chữ theo chiều dọc: chữ Hán dựng đứng, cụm chữ Việt nằm xoay theo font riêng.
    mode 'justify' canh đều hai đầu, mode 'flow' chảy từ trên xuống theo bước một ô chữ */
-function putMixed(el,text,w,h,mode,unit,cw,upper){
+function putMixed(el,text,w,h,mode,unit,cw,upper,isName){
   const toks=tokenize(text);
   if(upper) toks.forEach(t=>{ if(t.t==='vi') t.s=t.s.toUpperCase(); });
   const n=toks.length;
@@ -2012,8 +2012,10 @@ function putMixed(el,text,w,h,mode,unit,cw,upper){
   const nat=toks.map(t=> t.t==='cjk' ? cjkLen : measureF(t.s,fsVi0,S.fontVi));
   let len=nat.slice();
   let total=len.reduce((a,x)=>a+x,0), viScale=1;
-  // ô chỉ có tên tiếng Việt: giữ nguyên chiều cao chữ, co giãn theo chiều dài cho chạm hai đầu
+  // ô chỉ có tên tiếng Việt: cỡ chữ cố định, nét thường, dàn đều hai đầu.
+  // Vừa ô thì chỉ nới khoảng trống giữa các chữ; dài quá ô mới ép mỏng chữ lại cho vừa.
   const soloVi = (mode==='justify' && n===1 && toks[0].t==='vi');
+  if(soloVi && isName && viSpreadFits(toks[0].s,h,fsVi0)) return putViSpread(el,toks[0].s,h,fsVi0);
   if(soloVi){ len[0]=h; total=h; }
   else if(total>h+1e-6){ const k=h/total; cjkLen*=k; viScale=k; len=len.map(x=>x*k); total=h; }
   const gap=(mode==='justify'&&n>1)?Math.max(0,(h-total)/(n-1)):0;
@@ -2050,7 +2052,52 @@ function putMixed(el,text,w,h,mode,unit,cw,upper){
   b.push(y-gap);
   return b;
 }
-function putJustify(el,text,w,h,maxUnit,cw,upper){ return putMixed(el,text,w,h,'justify',maxUnit,cw,upper); }
+/* tên tiếng Việt vừa ô: giữ cỡ và nét, chữ đầu chạm mép trên, chữ cuối chạm mép dưới,
+   phần dư chia đều vào khoảng trống giữa các chữ; khoảng cách chữ cái trong mỗi chữ giữ nguyên */
+/* vừa ô = các chữ đặt liền nhau, mỗi khoảng trống giữa chữ còn ít nhất nửa dấu cách, vẫn không vượt chiều cao ô */
+function viSpreadFits(s,h,fs){
+  const ws=s.trim().split(/\s+/).filter(Boolean);
+  if(!ws.length) return true;
+  const sum=ws.reduce((a,x)=>a+measureF(x,fs,S.fontVi),0);
+  return sum+(ws.length-1)*0.5*measureF(' ',fs,S.fontVi) <= h+1e-6;
+}
+function putViSpread(el,s,h,fs){
+  const cs=[...s];
+  const words=[]; let cur=null;
+  cs.forEach((ch,i)=>{
+    if(/\s/.test(ch)){ cur=null; return; }
+    if(!cur){ cur={s:'',from:i}; words.push(cur); }
+    cur.s+=ch;
+  });
+  if(!words.length) return [0];
+  words.forEach(wd=>wd.w=measureF(wd.s,fs,S.fontVi));
+  const sum=words.reduce((a,wd)=>a+wd.w,0);
+  const k=words.length;
+  const gap = k>1 ? (h-sum)/(k-1) : 0;
+  let y = k>1 ? 0 : (h-sum)/2;              // chỉ một chữ thì đặt giữa ô
+  words.forEach(wd=>{
+    wd.y=y;
+    const box=document.createElement('div');
+    box.style.cssText=`position:absolute;left:0;top:${y}mm;width:100%;height:${wd.w}mm`;
+    const sp=document.createElement('span');
+    sp.className='line'; sp.textContent=wd.s;
+    sp.style.fontSize=fs+'mm';
+    sp.style.fontFamily=S.fontVi;
+    sp.style.transform='translate(-50%,-50%) rotate(90deg)';
+    box.appendChild(sp); el.appendChild(box);
+    y+=wd.w+gap;
+  });
+  // mốc từng ký tự cho con trỏ và vùng chọn
+  const b=[]; let wi=-1, pos=words[0].y, inWord=false;
+  cs.forEach((ch,i)=>{
+    if(/\s/.test(ch)){ inWord=false; b.push(pos); return; }
+    if(!inWord){ inWord=true; wi++; pos=words[wi].y; }
+    b.push(pos); pos+=measureF(ch,fs,S.fontVi);
+  });
+  b.push(pos);
+  return b;
+}
+function putJustify(el,text,w,h,maxUnit,cw,upper,isName){ return putMixed(el,text,w,h,'justify',maxUnit,cw,upper,isName); }
 function putFlow(el,text,w,h,unit,cw){ return putMixed(el,text,w,h,'flow',unit,cw); }
 
 function putFlat(el,text,w,h){
@@ -2088,7 +2135,7 @@ function putSquash(el,text,w,h){
     el.appendChild(sp);
   });
 }
-function putName(el,text,w,h,cw){ return putJustify(el,text,w,h,null,cw,true); }  // tên trong danh sách luôn in hoa
+function putName(el,text,w,h,cw){ return putJustify(el,text,w,h,null,cw,true,true); }  // tên trong danh sách luôn in hoa
 
 function render(){
   syncRoster();

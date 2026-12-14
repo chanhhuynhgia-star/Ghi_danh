@@ -711,27 +711,32 @@ body.mlmin #mapsplit{display:none}
 @media print{ #setmask{display:none!important} }
 
 /* ---------- chọn phiên đã lưu trong một thư mục ---------- */
-#fmask{position:fixed;inset:0;z-index:62;background:var(--scrim);display:none;align-items:center;justify-content:center}
-#fmask.on{display:flex}
-#fbox{background:var(--panel);border-radius:16px;padding:20px 22px 16px;width:460px;max-width:92vw;
+#fmask,#dmask{position:fixed;inset:0;z-index:62;background:var(--scrim);display:none;align-items:center;justify-content:center}
+#fmask.on,#dmask.on{display:flex}
+#fbox,#dbox{background:var(--panel);border-radius:16px;padding:20px 22px 16px;width:460px;max-width:92vw;
   box-shadow:0 20px 60px var(--shade-3)}
-#fbox h3{margin:0 0 4px;font-size:var(--fs-lg);font-weight:var(--fw-strong);letter-spacing:-.02em}
-#fdir{font-size:var(--fs-xs);color:var(--sub);margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#flist{max-height:46vh;overflow:auto;margin-bottom:14px}
-#flist .frow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;
+#fbox h3,#dbox h3{margin:0 0 4px;font-size:var(--fs-lg);font-weight:var(--fw-strong);letter-spacing:-.02em}
+#fdir,#ddir{font-size:var(--fs-xs);color:var(--sub);margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flist,#dlist{max-height:46vh;overflow:auto;margin-bottom:14px}
+#flist .frow,#dlist .frow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;
   border-radius:10px;padding:9px 10px;font:inherit;text-align:left;cursor:pointer}
-#flist .frow:hover{background:var(--fill)}
-#flist .frow .fn{flex:1;min-width:0;font-size:var(--fs-base);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#flist .frow.cur .fn{font-weight:var(--fw-strong);color:var(--accent)}
-#flist .frow .ft{font-size:var(--fs-xs);color:var(--sub);flex:0 0 auto;font-variant-numeric:tabular-nums}
+#flist .frow:hover,#dlist .frow:hover{background:var(--fill)}
+#flist .frow .fn,#dlist .frow .fn{flex:1;min-width:0;font-size:var(--fs-base);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flist .frow.cur .fn,#dlist .frow.cur .fn{font-weight:var(--fw-strong);color:var(--accent)}
+#flist .frow .ft,#dlist .frow .ft{font-size:var(--fs-xs);color:var(--sub);flex:0 0 auto;font-variant-numeric:tabular-nums}
 #flist .fdel{flex:0 0 auto;border:0;background:none;color:var(--faint);font-size:var(--fs-glyph);line-height:1;
   padding:0 4px;cursor:pointer;border-radius:6px}
 #flist .fdel:hover{color:var(--accent);background:var(--danger-soft)}
-#flist .fnone{font-size:var(--fs-base);color:var(--sub);padding:14px 4px}
-#fbox .btnrow{display:flex;align-items:center;gap:8px}
+#flist .fnone,#dlist .fnone{font-size:var(--fs-base);color:var(--sub);padding:14px 4px}
+#fbox .btnrow,#dbox .btnrow{display:flex;align-items:center;gap:8px}
 #fcur{font-size:var(--fs-xs);color:var(--sub);padding:4px 10px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fcur:empty{display:none}
-@media print{ #fmask{display:none!important} }
+#dlist .dopt{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:var(--fill);padding:12px 14px;margin-bottom:8px;
+  font:inherit;color:var(--ink);cursor:pointer}
+#dlist .dopt:hover{background:var(--fill-hover)}
+#dlist .dopt b{display:block;font-weight:var(--fw-strong)}
+#dlist .dopt span{display:block;margin-top:2px;font-size:var(--fs-xs);line-height:1.45;color:var(--sub)}
+@media print{ #fmask,#dmask{display:none!important} }
 
 /* ================= NGUYỆN VĂN 愿文 ================= */
 body.v-klu #kluview{display:flex}
@@ -879,7 +884,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
   #mapsvgbox{flex:1 1 auto}
 
   #pdfbox{max-width:94vw}
-  #setmask,#statmask,#pdfmask,#fmask{z-index:75}           /* hộp thoại phủ cả thanh dưới */
+  #setmask,#statmask,#pdfmask,#fmask,#dmask{z-index:75}           /* hộp thoại phủ cả thanh dưới */
   #statbox{padding:18px 16px 14px}
 }
 /* iPhone phóng to trang khi chạm vào ô chữ nhỏ hơn 16px */
@@ -1286,6 +1291,9 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
       <button class="btn" id="bFile">Tệp ▾</button>
       <div id="filepop">
         <div id="fcur"></div>
+        <button class="btn" id="bDrvSave" title="Lưu phiên vào thư mục Văn Thư trên Google Drive">Lưu lên Drive…</button>
+        <button class="btn" id="bDrvOpen" title="Mở phiên đã lưu trên Google Drive">Mở từ Drive…</button>
+        <div class="mrule"></div>
         <button class="btn" id="bSave" title="Lưu cấu hình phòng, bố cục và danh sách vào một tệp">Lưu phiên (.json)</button>
         <button class="btn" id="bSaveAs">Lưu thành…</button>
         <button class="btn" id="bOpen" title="Mở lại tệp phiên đã lưu">Mở phiên (.json)</button>
@@ -1452,6 +1460,12 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
   </div>
 </div></div>
 
+<div id="dmask"><div id="dbox" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <h3 id="dtitle"></h3>
+  <div id="ddir"></div>
+  <div id="dlist"></div>
+  <div class="btnrow"><span style="flex:1"></span><button class="btn" id="dClose"></button></div>
+</div></div>
 <div id="fmask"><div id="fbox">
   <h3 id="ftitle">Mở phiên đã lưu</h3>
   <div id="fdir"></div>
@@ -1692,6 +1706,7 @@ const I18N={
  'Chép':'複製','Cắt':'剪下','Dán':'貼上','Xóa nội dung':'清除內容',
  'Chèn người':'插入一人','Bỏ người':'刪除一人','Hoàn tác':'復原','Vừa khung':'符合視窗',
  'Lưu .json':'儲存 .json','Mở .json':'開啟 .json','In':'列印','Lưu PDF':'存成 PDF',
+ 'Lưu lên Drive…':'存到 Drive…','Mở từ Drive…':'從 Drive 開啟…',
  'Lưu phiên (.json)':'儲存工作檔 (.json)','Mở phiên (.json)':'開啟工作檔 (.json)','Lưu thành…':'另存新檔…',
  'Dữ liệu danh sách':'名單資料','Xoá hết…':'清空…',
  'Danh sách nằm trên Google Sheet. Đăng nhập và đồng bộ ở nút tài khoản.':'名單存放於 Google 試算表。請用帳號按鈕登入與同步。',
@@ -3290,7 +3305,7 @@ async function pickDir(){
 }
 function paintFileMenu(){
   const zh=S.lang==='zh';
-  const c=$('#fcur'); if(c) c.textContent = curFile ? (zh?'目前：':'Đang mở: ')+curFile : '';
+  const c=$('#fcur'); if(c) c.textContent = curFile ? (zh?'目前：':'Đang mở: ')+curFile : window.drvName ? (zh?'Drive：':'Drive: ')+window.drvName : '';
   const sa=$('#bSaveAs'); if(sa) sa.style.display = fsOK ? '' : 'none';
   const pd=$('#fPickDir'); if(pd) pd.textContent = zh?'更換資料夾…':'Đổi thư mục…';
   const lc=$('#fLocal');   if(lc) lc.textContent = zh?'從電腦開啟…':'Mở từ máy…';
@@ -3418,6 +3433,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&fmask.classList.co
 paintFileMenu();
 
 function applySession(d){                        // nạp nội dung một phiên vào màn hình
+  if(window.drvForget) window.drvForget();
   Object.assign(S,d);
   S.people=(d.people||[]).map(x=>newPerson(x));
   S.seats=d.seats||S.seats; S.room=Object.assign({},S.room,d.room||{});
@@ -5516,8 +5532,17 @@ const sigOf=p=>sigF(p);
 const fieldsFor=p=>({name:p.name||'',sex:p.sex==='f'?'Nữ':'Nam',gvcn:p.gvcn||'',
                      interp:p.interp||'',doc:p.doc||'',ph:p.ph||''});
 
+/* GS.hold: đang xem trọn một phiên cũ mở từ Drive. Ngừng đồng bộ để danh sách cũ và Sheet không ghi đè nhau;
+   bấm "Tải từ Sheet" mới quay về danh sách hiện tại. */
 async function pull(manual){
-  if(GS.busy||!SESS) return; GS.busy=true;
+  if(GS.busy||!SESS) return;
+  if(GS.hold){
+    if(!manual) return;
+    if(!confirm(T('Đang xem danh sách của phiên cũ. Bỏ danh sách này và tải danh sách hiện tại từ Sheet?',
+                  '目前顯示的是舊工作檔的名單。要捨棄並從試算表載入現有名單嗎？'))){ showHold(); return; }
+    GS.hold=false; S.people=[]; window.DELQ.length=0; undo.length=0; DRV=null; paintDrv();
+  }
+  GS.busy=true;
   if(manual) show('busy',()=>T('Đang tải từ Sheet…','正在從試算表載入…'));
   try{
     const d=await call({action:'list'});
@@ -5591,6 +5616,7 @@ async function pull(manual){
 
 /* ---------- ghi lên Sheet ---------- */
 function pendingWork(){
+  if(GS.hold) return {changes:[],edits:[],added:[],del:[]};
   const changes=S.people.filter(p=>p.sid&&(p.seat||null)!==(p.syncSeat||null))
                         .map(p=>({p,id:p.sid,seat:p.seat||null}));
   const edits=S.people.filter(p=>p.sid&&p.syncF!==undefined&&sigOf(p)!==p.syncF)
@@ -5602,6 +5628,7 @@ function pendingWork(){
 }
 async function push(manual){
   if(GS.busy||!mayWrite()) return;
+  if(GS.hold){ if(manual) toast(T('Đang xem phiên cũ nên không ghi lên Sheet.','正在檢視舊工作檔，不會寫回試算表。')); return; }
   const w=pendingWork();
   const cnt=w.changes.length+w.edits.length+w.added.length+w.del.length;
   if(!cnt){ if(manual) toast(T('Không có thay đổi nào cần ghi.','沒有需要寫回的變更。')); return; }
@@ -5658,6 +5685,101 @@ async function tick(){
   }
   await push(false);
 }
+
+/* ---------- lưu và mở phiên trên Drive (qua máy chủ, chỉ admin) ---------- */
+let DRV=null;                                          // tệp Drive đang mở: {id,name,t}
+const dmask=$('#dmask');
+const drvClose=()=>dmask.classList.remove('on');
+function paintDrv(){ if(DRV) curFile=''; window.drvName=DRV?DRV.name:''; paintFileMenu(); }
+window.drvForget=()=>{ DRV=null; window.drvName=''; };   // mở tệp khác thì quên tệp Drive cũ, khỏi ghi đè nhầm
+function showHold(){
+  show('',()=>T('Đang xem phiên cũ, đã ngừng đồng bộ','正在檢視舊工作檔，已暫停同步'),
+          ()=>T('Bấm "Tải từ Sheet" để về danh sách hiện tại','按「從試算表載入」回到現有名單'));
+}
+function drvErr(e,vi,cn){
+  if(e.kill){ killSession(errMsg(e)); return; }
+  const old=/Không hiểu yêu cầu/.test(e.message||'');
+  toast(T(vi,cn)+(old?T('máy chủ chưa cập nhật Code.gs mới.','伺服器尚未更新 Code.gs。'):errMsg(e)));
+}
+async function drvReady(){                             // chưa đăng nhập thì hỏi mã trước
+  $('#filepop').classList.remove('on');
+  if(!SESS) await login();
+  if(!SESS) return false;
+  if(ME.role!=='admin'){ toast(T('Chỉ quản trị mới lưu và mở phiên trên Drive.','只有管理員可以使用 Drive 工作檔。')); return false; }
+  return true;
+}
+$('#bDrvSave').onclick=async()=>{
+  const text=JSON.stringify(S,null,2);                 // chụp trước khi đăng nhập, vì đăng nhập xong danh sách sẽ gộp với Sheet
+  if(!await drvReady()) return;
+  let n=prompt(T('Đặt tên phiên lưu trên Drive:','Drive 工作檔名稱：'),(DRV?DRV.name:defName()).replace(/\.json$/i,''));
+  if(n===null||!(n=n.trim())) return;
+  const body={action:'fput',name:n,text,id:DRV?DRV.id:'',t:DRV?DRV.t:0};
+  toast(T('Đang lưu lên Drive…','正在存到 Drive…'));
+  try{
+    let d=await call(body);
+    if(d.exists){
+      if(!confirm(T(`Trên Drive đã có ${d.name}, sửa lúc ${fmtT(d.t)}. Ghi đè?`,`Drive 上已有 ${d.name}（${fmtT(d.t)} 修改）。要覆寫嗎？`))) return;
+      d=await call(Object.assign(body,{force:true}));
+    }
+    DRV={id:d.id,name:d.name,t:d.t}; paintDrv();
+    toast(T('Đã lưu lên Drive: ','已存到 Drive：')+d.name);
+  }catch(e){ drvErr(e,'Chưa lưu được: ','尚未儲存：'); }
+};
+function drvBox(title,sub){
+  $('#dtitle').textContent=title; $('#ddir').textContent=sub; $('#dClose').textContent=T('Đóng','關閉');
+  const box=$('#dlist'); box.innerHTML=''; dmask.classList.add('on'); return box;
+}
+function drvNote(box,t){ box.innerHTML=''; const p=document.createElement('p'); p.className='fnone'; p.textContent=t; box.appendChild(p); }
+$('#bDrvOpen').onclick=async()=>{
+  if(!await drvReady()) return;
+  const box=drvBox(T('Mở phiên từ Drive','從 Drive 開啟工作檔'),T('Thư mục: Văn Thư','資料夾：Văn Thư'));
+  drvNote(box,T('Đang tải…','載入中…'));
+  try{
+    const d=await call({action:'flist'});
+    if(!d.files.length){ drvNote(box,T('Chưa có phiên nào trên Drive.','Drive 上還沒有工作檔。')); return; }
+    box.innerHTML='';
+    d.files.forEach(f=>{
+      const b=document.createElement('button'); b.className='frow'+(DRV&&DRV.id===f.id?' cur':'');
+      const n=document.createElement('span'); n.className='fn'; n.textContent=f.name.replace(/\.json$/i,'');
+      const t=document.createElement('span'); t.className='ft'; t.textContent=fmtT(f.t);
+      b.append(n,t); b.onclick=()=>drvAsk(f); box.appendChild(b);
+    });
+  }catch(e){ drvClose(); drvErr(e,'Không mở được: ','無法開啟：'); }
+};
+function drvAsk(f){                                    // chọn lấy cả danh sách cũ hay chỉ bố cục
+  const box=drvBox(f.name.replace(/\.json$/i,''),fmtT(f.t));
+  const opt=(a,b,fn)=>{ const x=document.createElement('button'); x.className='dopt';
+    const h=document.createElement('b'), s=document.createElement('span'); h.textContent=a; s.textContent=b;
+    x.append(h,s); x.onclick=fn; box.appendChild(x); };
+  opt(T('Chỉ lấy bố cục','只套用版面'),
+      T('Giữ danh sách và số ghế hiện tại, lấy phòng, khổ giấy, tiêu đề, nguyện văn trong tệp.','保留目前名單與座號，套用檔案中的場地、紙張、表頭與愿文。'),()=>drvOpen(f,false));
+  opt(T('Mở trọn phiên cũ','完整開啟舊工作檔'),
+      T('Hiện cả danh sách lúc lưu và tạm ngừng đồng bộ với Sheet.','連同當時名單一併開啟，並暫停與試算表同步。'),()=>drvOpen(f,true));
+}
+async function drvOpen(f,full){
+  const box=$('#dlist'); drvNote(box,T('Đang mở…','開啟中…'));
+  try{
+    const r=await call({action:'fget',id:f.id});
+    let d=null; try{ d=JSON.parse(r.text); }catch(e){}
+    if(!d||typeof d!=='object') throw GsErr('Tệp không đọc được','這個檔案讀不出來');
+    while(GS.busy) await new Promise(z=>setTimeout(z,150));    // đợi lượt đồng bộ đang chạy xong
+    if(full){
+      const w=pendingWork(), n=w.changes.length+w.edits.length+w.added.length+w.del.length;
+      if(n) throw GsErr(`Còn ${n} thay đổi chưa ghi lên Sheet, ghi xong rồi mở lại`,`還有 ${n} 項變更尚未寫回試算表，請先寫回`);
+      GS.hold=true;
+    }else{ d.people=S.people; delete d.seats; delete d.seatLang; }
+    d.lang=S.lang; d.view=S.view;
+    undo.length=0; regSel.clear();
+    applySession(d);
+    uid=Math.max(uid,...S.people.map(p=>(+p.id||0)+1));        // người thêm sau không trùng số với người trong tệp
+    if(full) DRV={id:r.id,name:r.name,t:r.t};
+    paintDrv(); if(GS.hold) showHold();
+    drvClose(); toast(T('Đã mở ','已開啟 ')+r.name);
+  }catch(e){ drvClose(); drvErr(e,'Không mở được: ','無法開啟：'); }
+}
+$('#dClose').onclick=drvClose;
+dmask.onclick=e=>{ if(e.target===dmask) drvClose(); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&dmask.classList.contains('on')) drvClose(); });
 
 /* ---------- menu tài khoản trên thanh trên cùng ---------- */
 const acct=$('#bAcct'), menu=$('#acctMenu');

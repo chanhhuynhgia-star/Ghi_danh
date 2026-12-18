@@ -376,6 +376,8 @@ body.role-viewer #regtable .selth *,body.role-viewer #regtable .selcell *{displa
 .chip.f{background:var(--f-soft);color:var(--f-ink)}
 .chip.nosex{background:#fdecea;color:#b3261e;box-shadow:inset 0 0 0 1px #e8a29b;cursor:help}
 select.nosex{background:#fdecea!important;color:#b3261e!important;box-shadow:inset 0 0 0 1px #e8a29b}
+input.nosex{background:#fdecea!important;color:#b3261e!important;box-shadow:inset 0 0 0 1px #e8a29b}
+input.nosex::placeholder{color:#b3261e;font-weight:700}
 .mapnote.nosexnote{color:#b3261e;font-weight:600}
 /* ---------- tuỳ chọn in sơ đồ trong hộp thoại in, có hình ví dụ ---------- */
 #pdfbox{max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto}
@@ -4086,7 +4088,8 @@ function renderReg(){
       si.value=p.seat||''; si.placeholder='–';
       if(!maySeat()){ si.readOnly=true; si.classList.add('ro'); }
       { const w=mismatchMsg(p); if(w){ si.classList.add('lwarn'); si.title=w; } }
-      si.addEventListener('focus',()=>{ if(maySeat()) showSeatPop(si,p); });
+      if(!p.sex&&maySeat()){ si.classList.add('nosex'); si.placeholder='?'; si.title=noSexMsg(p); }   // chưa rõ nam nữ: báo ngay, khỏi gõ rồi mới biết
+      si.addEventListener('focus',()=>{ if(!maySeat()) return; if(!p.sex){ toast(noSexMsg(p)); return; } showSeatPop(si,p); });
       si.addEventListener('blur',()=>setTimeout(hideSeatPop,120));
       si.addEventListener('input',()=>hideSeatPop());
       si.onchange=()=>{

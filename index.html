@@ -1787,7 +1787,7 @@ while(S.header.length<S.headerCols) S.header.push("");
 
 /* --------------------------------------------------------- ngôn ngữ */
 const I18N={
- 'Khổ mặc định là 358 × 255 mm, cỡ một tờ sớ thường dùng. Giấy sớ mỗi nơi bán có thể khác vài ly, nên trước khi in hãy đo tờ sớ của bạn. Nếu khác, nhập lại đúng chiều rộng và chiều cao ở Tự nhập.':'預設紙張是 358 × 255 mm，是常用疏文紙的尺寸。各處買的疏文紙可能差幾毫米，列印前請先量自己的疏文紙；若不同，在「自訂」輸入實際的寬和高。',
+ 'Khổ mặc định là 358 × 255 mm, cỡ một tờ sớ thường dùng. Giấy sớ mỗi nơi bán có thể khác vài ly, nên trước khi in hãy đo tờ sớ của bạn. Nếu khác, nhập lại đúng chiều rộng và chiều cao ở Tự nhập.':'預設紙張是 358 × 255 mm，是常用宣紙的尺寸。各處買的宣紙可能差幾毫米，列印前請先量自己的宣紙；若不同，在「自訂」輸入實際的寬和高。',
  'Tiêu đề · Danh sách nam nữ · Thống kê':'表頭 · 乾坤名冊 · 共計',
  'Trang':'頁面','Tiêu đề':'表頭','Chữ':'字體','Phòng':'場地',
  'Ghi danh':'報名','Sơ đồ':'座位圖','Danh sách':'名冊','Nạp vào danh sách':'匯入名單',
@@ -5606,10 +5606,10 @@ restoreFonts();                                  // font đã nạp lần trư�
 (()=>{
   const row=$('#rowSplit'); if(!row) return;
   const tip=document.createElement('div'); tip.id='infotip'; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
-  const pic=`<svg viewBox="0 0 280 96" aria-hidden="true">
+  const pic=()=>`<svg viewBox="0 0 280 96" aria-hidden="true">
     <rect x="4" y="14" width="112" height="78" rx="2" fill="#fff" stroke="#888"/>
     <line x1="60" y1="14" x2="60" y2="92" stroke="#d1495b" stroke-dasharray="4 3"/>
-    <text x="60" y="9" font-size="10" text-anchor="middle" fill="#666">tờ sớ</text>
+    <text x="60" y="9" font-size="10" text-anchor="middle" fill="#666">${S.lang==='zh'?'宣紙':'tờ sớ'}</text>
     <path d="M124 53h22" stroke="#888" stroke-width="1.5" marker-end="url(#ia)"/>
     <defs><marker id="ia" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#888"/></marker></defs>
     <rect x="154" y="10" width="56" height="80" rx="2" fill="#fff" stroke="#888"/>
@@ -5618,8 +5618,8 @@ restoreFonts();                                  // font đã nạp lần trư�
     <text x="182" y="58" font-size="10" text-anchor="middle" fill="#666">A4</text>
     <text x="246" y="58" font-size="10" text-anchor="middle" fill="#666">A4</text></svg>`;
   const html=()=> S.lang==='zh'
-    ? `<h4>分成兩頁列印</h4><p>多數印表機只能印 A4。開啟後，一張疏文會分成左右兩張直式 A4 來印。</p>${pic}<p>印好後把兩張並排接起來，就是一張完整的疏文。</p>`
-    : `<h4>Chia đôi trang để làm gì?</h4><p>Phần lớn máy in chỉ in được khổ A4. Bật mục này, một tờ sớ sẽ được tách thành hai trang A4 dọc, nửa trái và nửa phải.</p>${pic}<p>In xong, ghép hai tờ cạnh nhau là được một tờ sớ hoàn chỉnh.</p>`;
+    ? `<h4>分成兩頁列印</h4><p>多數印表機只能印 A4。開啟後，一張宣紙會分成左右兩張直式 A4 來印。</p>${pic()}<p>印好後把兩張並排接起來，就是一張完整的宣紙。</p>`
+    : `<h4>Chia đôi trang để làm gì?</h4><p>Phần lớn máy in chỉ in được khổ A4. Bật mục này, một tờ sớ sẽ được tách thành hai trang A4 dọc, nửa trái và nửa phải.</p>${pic()}<p>In xong, ghép hai tờ cạnh nhau là được một tờ sớ hoàn chỉnh.</p>`;
   let pinned=false;
   function show(){
     tip.innerHTML=html(); tip.classList.add('on');
@@ -5677,20 +5677,20 @@ restoreFonts();                                  // font đã nạp lần trư�
       {sel:'#viewseg button[data-view="print"]', t:zh?'列印':'In ra', b:zh?[
           ['📄','打開「名單」看成品'],['🖨️','按上方的列印 → 列印或存成 PDF']]
         :[['📄','Mở mục Danh sách để xem bản in'],['🖨️','Bấm nút In phía trên → in hoặc lưu PDF']],
-       w:zh?'📏 預設紙張 358 × 255 mm。各處的疏文紙可能差幾毫米，請先量自己的紙；不同就到「設定 › 紙張 › 自訂」改。'
+       w:zh?'📏 預設紙張 358 × 255 mm。各處的宣紙可能差幾毫米，請先量自己的紙；不同就到「設定 › 紙張 › 自訂」改。'
            :'📏 Khổ giấy mặc định 358 × 255 mm. Giấy sớ mỗi nơi có thể lệch vài ly: đo tờ sớ của bạn, khác thì sửa ở Cài đặt › Khổ giấy › Tự nhập.'}
   ];
   const PRINT=zh=>[
-      {sel:'#pagewrap', enter:'list', t:zh?'名單就是要印的疏文':'Danh sách là bản sẽ in', b:zh?[
-          ['📜','這張就是印出來的疏文，姓名照排列好'],['🔄','姓名來自「報名」和「座位圖」，那邊改，這裡跟著改']]
+      {sel:'#pagewrap', enter:'list', t:zh?'名單就是要印的宣紙':'Danh sách là bản sẽ in', b:zh?[
+          ['📜','這張就是印出來的宣紙，姓名照排列好'],['🔄','姓名來自「報名」和「座位圖」，那邊改，這裡跟著改']]
         :[['📜','Đây là tờ sớ sẽ in ra, tên xếp sẵn theo hàng'],['🔄','Tên lấy từ Ghi danh và Sơ đồ, sửa ở đó thì tờ này đổi theo']]},
       {sel:['#tabs button[data-p="p-page"]','#p-page'], enter:'page', t:zh?'第 1 步：版面':'Bước 1: Bố cục', b:zh?[
-          ['📏','先量疏文紙，到「設定 › 紙張」改尺寸（預設 358 × 255 mm）'],['✂️','印表機只能印 A4：打開「列印時分兩頁」→ 印兩張 A4 再拼起來'],['🧱','選每一段的欄數、邊距，右邊的疏文跟著變']]
+          ['📏','先量宣紙，到「設定 › 紙張」改尺寸（預設 358 × 255 mm）'],['✂️','印表機只能印 A4：打開「列印時分兩頁」→ 印兩張 A4 再拼起來'],['🧱','選每一段的欄數、邊距，右邊的宣紙跟著變']]
         :[['📏','Đo tờ sớ thật, chỉnh ở Cài đặt › Khổ giấy (mặc định 358 × 255 mm)'],['✂️','Máy in chỉ in A4: bật Chia đôi trang → in 2 tờ A4 rồi ghép lại'],['🧱','Chọn số cột từng khoảng, lề, khoảng cách. Tờ sớ bên cạnh đổi theo']]},
       {sel:['#tabs button[data-p="p-head"]','#p-head'], enter:'head', t:zh?'第 2 步：填標題':'Bước 2: Điền tiêu đề', b:zh?[
           ['🕒','第一欄：時間'],['📍','第二欄：地點'],['🏷️','第三欄以後：其他標題內容'],['➕','要多一欄或少一欄：改「標題欄數」，或按 × 刪除']]
         :[['🕒','Cột 1: thời gian'],['📍','Cột 2: địa điểm'],['🏷️','Cột 3 trở đi: các nội dung tiêu đề khác'],['➕','Thêm hay bớt cột: đổi Tổng số cột tiêu đề, hoặc bấm × để xoá']]},
-      {sel:'#pagewrap', enter:'list', t:zh?'第 3 步：檢查疏文':'Bước 3: Xem lại tờ sớ', b:zh?[
+      {sel:'#pagewrap', enter:'list', t:zh?'第 3 步：檢查宣紙':'Bước 3: Xem lại tờ sớ', b:zh?[
           ['👀','看一遍標題和姓名'],['✏️','哪裡要改，雙擊那一格直接改']]
         :[['👀','Đọc lại tiêu đề và tên trên tờ'],['✏️','Chỗ nào cần sửa, bấm đúp vào ô đó để sửa ngay']]},
       {sel:'#bPrint', t:zh?'列印':'In ra', b:zh?[

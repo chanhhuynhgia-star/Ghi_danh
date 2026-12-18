@@ -1068,11 +1068,14 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
       </div>
       <div class="grp" id="grpGrid">
         <h2>Hàng và cột</h2>
+        <div class="row"><label>Tự tính theo số ghế</label><button class="btn" id="bGridManual" aria-expanded="false" aria-controls="gridManual" style="flex:0 0 auto">Tự nhập hàng và ghế</button></div>
+        <div id="gridManual" hidden>
         <p class="note">Để 0 thì tự tính theo số ghế.</p>
         <div class="row"><label>Nam · số cột</label><input type="text" inputmode="numeric" data-num autocomplete="off" id="mCols" min="0" max="30" step="1"><span class="unit">cột</span></div>
         <div class="row"><label>Nam · số hàng</label><input type="text" inputmode="numeric" data-num autocomplete="off" id="mRows" min="0" max="40" step="1"><span class="unit">hàng</span></div>
         <div class="row"><label>Nữ · số cột</label><input type="text" inputmode="numeric" data-num autocomplete="off" id="fCols" min="0" max="30" step="1"><span class="unit">cột</span></div>
         <div class="row"><label>Nữ · số hàng</label><input type="text" inputmode="numeric" data-num autocomplete="off" id="fRows" min="0" max="40" step="1"><span class="unit">hàng</span></div>
+        </div>
       </div>
       </div>
       <div class="blk"><h3>Xếp người vào ghế</h3>
@@ -1801,7 +1804,7 @@ const I18N={
  'Bảng tên':'清書表格','Bố cục':'版面','Nạp thêm vào danh sách':'加入名單','Nạp thêm':'加入名單','Thay toàn bộ…':'全部取代…',
  'Xoá dữ liệu':'清除資料','Nhập dữ liệu':'匯入資料','Google Sheet':'Google 試算表','Số ghế tự ghi về Sheet vài giây sau khi xếp.':'排好座位後，座號會在幾秒內自動寫回試算表。','Xoá toàn bộ danh sách':'清空整份名單','Xoá hết…':'清空…','Bỏ hết…':'全部清除…','Bỏ hết số ghế…':'全部清除…','Thu gọn sân khấu':'壓縮舞台區','Tắt: in đúng vị trí đã chỉnh':'關閉則依調整後位置列印','In 佛座 và 講台':'列印佛座與講台',
  'Dưới tên hiển thị':'名下顯示','Khi in sơ đồ':'列印座位圖時','In kèm 佛座 và 講台':'列印時含佛座與講台',
- 'Hàng và cột':'排與欄','Để 0 thì tự tính theo số ghế.':'設為 0 則依座位數自動計算。','Sân khấu':'舞台',
+ 'Hàng và cột':'排與欄','Tự nhập hàng và ghế':'自訂排數與座位','Ẩn ô nhập':'收起','Tự tính theo số ghế':'依座位數自動計算','Để 0 thì tự tính theo số ghế.':'設為 0 則依座位數自動計算。','Sân khấu':'舞台',
  '+ Thêm dòng':'+ 新增一列','Thống kê lớp':'班員統計','Tô màu':'著色','Ô trống':'空格',
  'Tệp ▾':'檔案 ▾','In danh sách':'列印名冊','In sơ đồ':'列印座位圖','In bảng tên':'列印清書表格',
  'Nguyện văn':'愿文','Mở nguyện văn':'開啟愿文','Giấy':'紙張','Lưới':'格線','In nguyện văn':'列印愿文',
@@ -5149,7 +5152,18 @@ function refreshRoom(){
   if($('#seatF')) $('#seatF').value=S.seats.f;
   Object.keys(S.room).forEach(k=>{ const el=$('#'+k); if(el) el.value=S.room[k]; });
   Object.keys(S.grid).forEach(k=>{ const el=$('#'+k); if(el) el.value=S.grid[k]; });
+  gridBox();
 }
+/* ô nhập tay hàng × cột: ẩn sau nút "Tự nhập hàng và ghế"; tự mở khi đang có số nhập tay */
+var gridOpen=false;
+function gridBox(force){
+  const box=$('#gridManual'), b=$('#bGridManual'); if(!box||!b) return;
+  if(force!==undefined) gridOpen=force;
+  else if(Object.values(S.grid).some(v=>+v>0)) gridOpen=true;
+  box.hidden=!gridOpen; b.setAttribute('aria-expanded',gridOpen);
+  b.dataset.vi=gridOpen?'Ẩn ô nhập':'Tự nhập hàng và ghế'; b.textContent=L(b.dataset.vi);
+}
+if($('#bGridManual')) $('#bGridManual').onclick=()=>gridBox(!gridOpen);
 
 
 /* ---------- di chuyển giữa các ô bảng ghi danh bằng phím mũi tên ---------- */

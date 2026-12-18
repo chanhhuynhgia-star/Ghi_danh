@@ -413,6 +413,7 @@ select.nosex{background:#fdecea!important;color:#b3261e!important;box-shadow:ins
 #lhbox .eg i{display:inline-block;width:18px;height:14px;border-radius:3px;border:1px solid var(--hair)}
 #lhbox .note2{background:var(--fill);border-radius:10px;padding:10px 13px;font-size:var(--fs-sm);line-height:1.55}
 #lhbox .btnrow{justify-content:flex-end;margin-top:14px}
+@media (max-width:760px){#bTour .tl{display:none}}
 #tourHole{position:fixed;z-index:200;border-radius:10px;box-shadow:0 0 0 9999px rgba(20,16,12,.55);pointer-events:none;transition:all .2s}
 #tourBox{position:fixed;z-index:201;width:min(320px,calc(100vw - 24px));background:#fff;color:#1d1b18;border-radius:12px;
   padding:14px 16px 12px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:15px;line-height:1.45}
@@ -996,7 +997,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
     <button data-view="klu" id="vKlu" role="tab" aria-selected="false" hidden>Nguyện văn</button>
   </div>
   <span class="spacer"></span>
-  <button class="btn" id="bTour" title="Xem hướng dẫn" aria-label="Xem hướng dẫn" style="margin-right:6px">?</button>
+  <button class="btn" id="bTour" title="Xem lại hướng dẫn của màn hình này" aria-label="Xem lại hướng dẫn" style="margin-right:6px">?<span class="tl"> Hướng dẫn</span></button>
 </div>
 
 <div id="acctMenu" role="menu" hidden>
@@ -5404,10 +5405,13 @@ restoreFonts();                                  // font đã nạp lần trư�
       {sel:'#bRegImport', t:zh?'2. 按「加入名單」':'2. Bấm Nạp thêm',
        d:zh?'「加入名單」會把剛貼上的人加到名單最後。「全部取代」會刪掉舊名單，換成新名單。'
            :'Nạp thêm sẽ thêm những người vừa dán vào cuối danh sách. Thay toàn bộ sẽ xoá danh sách cũ và thay bằng danh sách mới.'},
-      {sel:'#regview', t:zh?'3. 檢查並填座位號':'3. Kiểm tra và cho số ghế',
-       d:zh?'名單會顯示在這裡。先看性別欄：紅色「未明」的人要再問一次。學員到了，就在「座位」欄輸入座位號。'
-           :'Danh sách hiện ở đây. Xem lại cột Giới tính: ô đỏ "Chưa rõ" là người cần hỏi lại. Khi học viên đến, gõ số ghế vào cột Số ghế của người đó.'},
-      {sel:'#viewseg button[data-view="map"]', t:zh?'4. 或在座位圖拖曳':'4. Hoặc kéo thả ở Sơ đồ',
+      {sel:'#reghead', t:zh?'3. 篩選，快速找人':'3. Lọc để tìm nhanh',
+       d:zh?'用這一列快速找人：按「全部／未掛號／已掛號」；在搜尋框輸入姓名或經理代號；按乾、坤、經理代號、翻譯、組別的按鈕，只顯示那些人。可同時按多個按鈕，按「清除篩選」回到完整名單。'
+           :'Dùng thanh này để tìm người nhanh: bấm Tất cả, Chưa có số hoặc Đã có số; gõ tên hay GVCN vào ô Tìm; bấm các nút Nam, Nữ, tên GVCN, Phiên dịch, Tổ để chỉ hiện những người đó. Có thể bấm nhiều nút cùng lúc, bấm Bỏ lọc để xem lại cả danh sách.'},
+      {sel:'#regscroll', t:zh?'4. 填座位號':'4. Cho số ghế',
+       d:zh?'學員到了，就在該學員的「座位」欄輸入座位號。'
+           :'Khi học viên đến, gõ số ghế vào cột Số ghế của người đó.'},
+      {sel:'#viewseg button[data-view="map"]', t:zh?'5. 或在座位圖拖曳':'5. Hoặc kéo thả ở Sơ đồ',
        d:zh?'想更直觀地排座，可打開「座位圖」，把姓名拖到座位上。'
            :'Muốn xếp chỗ trực quan hơn, mở màn hình Sơ đồ rồi kéo tên thả vào ghế.'}
   ];
@@ -5482,6 +5486,8 @@ restoreFonts();                                  // font đã nạp lần trư�
   }
   const seen=n=>{ try{ return !!localStorage.getItem(KEYS[n]); }catch(e){ return true; } };
   const bt=$('#bTour'); if(bt) bt.onclick=()=>start(S.view==='reg'?'reg':'map');
+  const paintBt=()=>{ const t=bt&&bt.querySelector('.tl'); if(t) t.textContent=S.lang==='zh'?' 說明':' Hướng dẫn'; };
+  paintBt(); const lg=$('#lang'); if(lg) lg.addEventListener('change',()=>setTimeout(paintBt,0));
   // lần đầu vào Ghi danh hay Sơ đồ thì tự hiện hướng dẫn của màn hình đó
   const firstVisit=()=>{ const v=S.view; if(box||!(v in KEYS)||seen(v)) return; start(v); };
   new MutationObserver(()=>setTimeout(firstVisit,400)).observe(document.body,{attributes:true,attributeFilter:['class']});

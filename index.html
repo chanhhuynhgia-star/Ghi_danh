@@ -374,6 +374,18 @@ body.role-viewer #regtable .selth *,body.role-viewer #regtable .selcell *{displa
   font:inherit;font-size:var(--fs-sm);cursor:grab;background:var(--fill)}
 .chip.m{background:var(--m-soft);color:var(--m-ink)}
 .chip.f{background:var(--f-soft);color:var(--f-ink)}
+.chip.nosex{background:#fdecea;color:#b3261e;box-shadow:inset 0 0 0 1px #e8a29b;cursor:help}
+select.nosex{background:#fdecea!important;color:#b3261e!important;box-shadow:inset 0 0 0 1px #e8a29b}
+.mapnote.nosexnote{color:#b3261e;font-weight:600}
+#tourHole{position:fixed;z-index:200;border-radius:10px;box-shadow:0 0 0 9999px rgba(20,16,12,.55);pointer-events:none;transition:all .2s}
+#tourBox{position:fixed;z-index:201;width:min(320px,calc(100vw - 24px));background:#fff;color:#1d1b18;border-radius:12px;
+  padding:14px 16px 12px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:15px;line-height:1.45}
+#tourBox h4{margin:0 0 6px;font-size:16px}
+#tourBox p{margin:0 0 12px}
+#tourBox .tb{display:flex;gap:8px;align-items:center}
+#tourBox .tb .n{flex:1;color:#7a736a;font-size:13px}
+#tourBox button{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:0;cursor:pointer;background:#efe9df;color:#1d1b18}
+#tourBox button.go{background:#b5322a;color:#fff}
 .chip.on{outline:2px solid var(--accent)}
 .chip.done{opacity:.5}
 .dragghost{position:fixed;left:-9999px;top:0;padding-top:20px;background:transparent;pointer-events:none}
@@ -934,7 +946,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
 }
 </style>
 </head>
-<body class="guides v-reg">
+<body class="guides v-map">
 
 <div id="topbar">
   <div id="topside">
@@ -948,6 +960,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
     <button data-view="klu" id="vKlu" role="tab" aria-selected="false" hidden>Nguyện văn</button>
   </div>
   <span class="spacer"></span>
+  <button class="btn" id="bTour" title="Xem hướng dẫn" aria-label="Xem hướng dẫn" style="margin-right:6px">?</button>
 </div>
 
 <div id="acctMenu" role="menu" hidden>
@@ -2951,7 +2964,7 @@ function statsData(){
     if(!p.seat) return;                                         // chỉ tính người đã có số báo danh
     const g=norm(p.gvcn);
     if(!rows.has(g)){ rows.set(g,{g,m:0,f:0}); firstSeen.push(g); }
-    rows.get(g)[p.sex==='f'?'f':'m']++;
+    if(p.sex) rows.get(g)[p.sex]++;
   });
   const order=gvcnOrder().map(norm);
   const rank=g=>{ if(!g) return 1e9; const i=order.indexOf(g); return i<0 ? 1e6+firstSeen.indexOf(g) : i; };
@@ -3214,7 +3227,7 @@ function fitForPrint(){                       // dựng riêng một vùng in ch
     const tb=document.createElement('tbody');
     S.people.forEach(q=>{
       const tr=document.createElement('tr');
-      const row=[q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':'Nam'):(zh?'坤':'Nữ')),
+      const row=[q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':'Nam'):q.sex==='f'?(zh?'坤':'Nữ'):''),
        q.gvcn||'', q.interp||'', q.doc||'', q.ph?String(q.ph):''];
       if(hasTeam) row.push(q.team||'');
       if(hasNote) row.push(q.note||'');
@@ -3525,7 +3538,7 @@ const maySeat=()=>['local','admin','staff'].includes(roleNow());// gán số gh�
 const mayDel =()=>['local','admin'].includes(roleNow());        // xoá người khỏi danh sách
 function dropPerson(p){ if(p&&p.sid&&window.DELQ.indexOf(p.sid)<0) window.DELQ.push(p.sid); }
 function newPerson(o){
-  return Object.assign({id:uid++,name:'',sex:'m',gvcn:'',interp:'',doc:'',ph:0,team:'',note:'',seat:null},o||{});
+  return Object.assign({id:uid++,name:'',sex:'',gvcn:'',interp:'',doc:'',ph:0,team:'',note:'',seat:null},o||{});
 }
 const atSeat=(sex,k)=>S.people.find(p=>p.sex===sex&&p.seat===k);
 
@@ -3549,7 +3562,7 @@ function detectSex(t){
   const x=(t||'').toLowerCase();
   if(/nữ|nu\b|female|女|坤|\bf\b/.test(x)) return 'f';
   if(/nam|male|男|乾|\bm\b/.test(x)) return 'm';
-  return 'm';
+  return '';                                     // không rõ thì để trống, phải hỏi lại chứ không tự cho là nam
 }
 function splitTSV(text){                     // hiểu cả ô bọc dấu nháy có xuống dòng bên trong
   const rows=[]; let row=[], cell='', q=false;
@@ -3801,6 +3814,8 @@ function renderReg(){
     const onSex=v=>S.regQuick.some(q=>q.f==='sex'&&q.v===v);
     if(nm||onSex('m')) mk('sex','m',(zh?'乾':'Nam')+' '+nm);
     if(nf||onSex('f')) mk('sex','f',(zh?'坤':'Nữ')+' '+nf);
+    const nu=ps.filter(p=>!p.sex).length;
+    if(nu||onSex('')) mk('sex','',(zh?'未填性別':'Chưa rõ')+' '+nu);
     [['gvcn',zh?'經理代號':'GVCN'],['interp',zh?'翻譯':'Phiên dịch'],['doc',zh?'教材':'Tài liệu'],
      ['team',zh?'組別':'Tổ']].forEach(([f,lab])=>{
       const set=new Set(pool(f).map(p=>(p[f]||'').trim()).filter(Boolean));
@@ -3936,8 +3951,10 @@ function renderReg(){
 
       const tdS=document.createElement('td'); tdS.style.width='118px';
       const sel=document.createElement('select');
-      sel.innerHTML=`<option value="m">${zh?'乾':'Nam'}</option><option value="f">${zh?'坤':'Nữ'}</option>`;
-      sel.value=p.sex;
+      sel.innerHTML=`<option value="">${zh?'未填':'Chưa rõ'}</option><option value="m">${zh?'乾':'Nam'}</option><option value="f">${zh?'坤':'Nữ'}</option>`;
+      sel.value=p.sex||'';
+      sel.classList.toggle('nosex',!p.sex);
+      if(!p.sex) sel.title=zh?'未填性別：請先詢問再選，才能排座位':'Chưa rõ nam hay nữ: hỏi lại rồi chọn thì mới xếp ghế được';
       if(!mayInfo()){ sel.disabled=true; sel.classList.add('ro'); }
       sel.onchange=()=>{ p.sex=sel.value; p.seat=null; buildQuick(); fillRows(); upd(); };
       tdS.appendChild(sel); tr.appendChild(tdS);
@@ -4060,6 +4077,7 @@ function toast(msg){
 }
 function assignSeat(p,k){
   if(k===null||isNaN(k)){ snap(); p.seat=null; return true; }
+  if(!p.sex){ toast(noSexMsg(p)); return false; }   // chưa rõ nam nữ thì chưa xếp ghế
   k=clamp(Math.round(k),1,400);
   if(k>seatMax(p.sex)){                       // số lớn hơn số ghế thì nới số ghế ra
     S.seats[p.sex]=k;
@@ -4075,6 +4093,11 @@ function assignSeat(p,k){
   snap(); p.seat=k;
   const w=mismatchMsg(p); if(w) setTimeout(()=>toast(w),0);   // chỉ nhắc, vẫn cho xếp
   return true;
+}
+function noSexMsg(p){
+  const zh=S.lang==='zh', who=p&&p.name?p.name:(zh?'此人':'Người này');
+  return zh ? `${who} 未填性別，請先詢問後在「報名」選乾或坤，再排座位。`
+            : `${who} chưa rõ nam hay nữ. Hãy hỏi lại rồi chọn ở màn hình Ghi danh, sau đó mới xếp ghế.`;
 }
 function firstFreeSeat(sex){
   const mx=seatMax(sex);
@@ -4251,6 +4274,7 @@ function renderMap(){
     const onS=v=>S.mapQuick.some(q=>q.f==='sex'&&q.v===v);
     if(mps.some(p=>p.sex==='m')||onS('m')) mkq('sex','m',zh?'乾':'Nam');
     if(mps.some(p=>p.sex==='f')||onS('f')) mkq('sex','f',zh?'坤':'Nữ');
+    if(mps.some(p=>!p.sex)||onS('')) mkq('sex','',zh?'未填性別':'Chưa rõ');
     ['gvcn','interp','doc'].forEach(f=>{
       const set=new Set(mpool(f).map(p=>(p[f]||'').trim()).filter(Boolean));
       S.mapQuick.filter(q=>q.f===f).forEach(q=>set.add(q.v));
@@ -4293,8 +4317,21 @@ function renderMap(){
       hint.textContent=zh?'拖曳姓名到座位，或點姓名再點座位。':'Kéo tên thả vào ghế, hoặc chạm tên rồi chạm ghế.';
       list.appendChild(hint);
     }
+    const nNoSex=S.people.filter(p=>!p.sex).length;
+    if(nNoSex){                                  // người chưa rõ nam nữ: nhắc hỏi lại
+      const w=document.createElement('p'); w.className='mapnote nosexnote';
+      w.textContent=zh?`${nNoSex} 人未填性別（紅色），請先詢問並在「報名」選擇。`
+                      :`${nNoSex} người chưa rõ nam hay nữ (màu đỏ). Hỏi lại rồi chọn ở màn hình Ghi danh.`;
+      list.appendChild(w);
+    }
     arr.forEach(p=>{
       const b=document.createElement('button');
+      if(!p.sex){
+        b.className='chip nosex';
+        b.textContent=(p.name||(zh?'（未填姓名）':'(chưa có tên)'))+' · '+(zh?'未填性別':'chưa rõ nam/nữ');
+        b.onclick=()=>toast(noSexMsg(p));
+        list.appendChild(b); return;
+      }
       b.className='chip '+p.sex+(p.seat?' done':'')+(pickedId===p.id?' on':'');
       b.draggable=true; b.dataset.pid=p.id;
       if(p.seat){ const n=document.createElement('b'); n.textContent=p.seat; b.appendChild(n); }
@@ -4945,7 +4982,7 @@ function exportRegXls(list){
   const BODY=[3,2,3,2,2,2,3,3,2];                // cột nào canh giữa, cột nào canh trái
   addRow(H,1,26);
   list.forEach(q=>addRow([
-    q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':'Nam'):(zh?'坤':'Nữ')),
+    q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':'Nam'):q.sex==='f'?(zh?'坤':'Nữ'):''),
     q.gvcn||'', q.interp||'', q.doc||'', q.ph||'', q.team||'', q.note||''
   ],BODY,22));
   const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -4992,7 +5029,11 @@ $('#bRegClear').onclick=()=>{
 };
 $('#bMapAuto').onclick=()=>{
   snap();
-  const todo=S.people.filter(p=>!p.seat);
+  const todo=S.people.filter(p=>!p.seat&&p.sex);      // chưa rõ nam nữ thì bỏ qua
+  const skipped=S.people.filter(p=>!p.seat&&!p.sex).length;
+  if(skipped) setTimeout(()=>toast(S.lang==='zh'
+      ? `有 ${skipped} 人未填性別，未排座位。`
+      : `Còn ${skipped} người chưa rõ nam hay nữ nên chưa được xếp ghế.`),0);
   todo.sort((a,b)=>(langKey(b.interp)?1:0)-(langKey(a.interp)?1:0));   // người cần dịch được xếp trước
   todo.forEach(p=>{ const k=autoSeatFor(p); if(k) p.seat=k; });
   renderReg(); upd();
@@ -5180,11 +5221,85 @@ function regArrowNav(e,body){
   });
 })();
 
-S.view=viewFromHash()||'reg';                     // mở đúng màn hình ghi trên địa chỉ
+S.view=viewFromHash()||'map';                     // mặc định mở Sơ đồ: kéo tên vào ghế là cách dễ nhất                     // mở đúng màn hình ghi trên địa chỉ
 refreshFonts(); applyLang(); buildHeadList(); refreshControls(); refreshRoom();
 renderReg(); setView(S.view); render(); renderMap(); fit();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>render());
 restoreFonts();                                  // font đã nạp lần trước, lấy lại từ máy
+
+/* ---------- hướng dẫn lần đầu: 3 bong bóng, xem xong không hiện lại (nút ? để xem lại) ---------- */
+(()=>{
+  const KEY='ui.tourDone';
+  const steps=()=>{
+    const zh=S.lang==='zh';
+    return [
+      {sel:'#maplist', t:zh?'1. 學員名單':'1. Danh sách học viên',
+       d:zh?'這裡是學員名單，藍色是乾道，粉色是坤道。名單空白時，請在左下角「登入」載入，或到「報名」貼上名單。'
+           :'Đây là danh sách học viên, màu xanh là nam, màu hồng là nữ. Nếu trống, bấm Đăng nhập ở góc dưới bên trái để tải danh sách, hoặc dán danh sách ở màn hình Ghi danh.'},
+      {sel:'#mapsvgbox', t:zh?'2. 拖曳姓名到座位':'2. Kéo tên vào ghế',
+       d:zh?'用滑鼠把姓名拖到座位上；手機上按住姓名再拖，或點姓名再點座位。也可按「自動排座」。'
+           :'Kéo một tên thả vào ghế trống. Trên điện thoại: chạm giữ tên rồi kéo, hoặc chạm tên rồi chạm ghế. Muốn nhanh thì bấm Xếp tự động.'},
+      {sel:'#viewseg button[data-view="print"]', t:zh?'3. 列印':'3. In ra',
+       d:zh?'排好後打開「名單」看成品，再按上方的列印按鈕即可列印或存成 PDF。'
+           :'Xếp xong, mở mục Danh sách để xem bản in, rồi bấm nút In ở phía trên để in hoặc lưu PDF.'}
+    ];
+  };
+  let i=0, hole=null, box=null;
+  function end(){ try{ localStorage.setItem(KEY,'1'); }catch(e){}
+    if(hole) hole.remove(); if(box) box.remove(); hole=box=null;
+    window.removeEventListener('resize',place); }
+  function place(){
+    if(!box) return;
+    const st=steps()[i], el=document.querySelector(st.sel);
+    const r=el&&el.getBoundingClientRect(), vw=innerWidth, vh=innerHeight;
+    const ok=r&&r.width>4&&r.height>4;
+    hole.style.display=ok?'block':'none';
+    if(ok){ const pad=6;
+      const L=Math.max(4,r.left-pad), T=Math.max(4,r.top-pad);
+      const R=Math.min(vw-4,r.right+pad), B=Math.min(vh-4,r.bottom+pad);
+      Object.assign(hole.style,{left:L+'px',top:T+'px',width:(R-L)+'px',height:(B-T)+'px'}); }
+    const bw=box.offsetWidth, bh=box.offsetHeight;
+    let x,y;
+    if(!ok){ x=(vw-bw)/2; y=(vh-bh)/2; }
+    else if(r.width>vw*0.5&&r.height>vh*0.5){ x=r.left+(r.width-bw)/2; y=r.top+(r.height-bh)/2; }   // vùng lớn: đặt giữa vùng
+    else if(vh-r.bottom>bh+16){ x=r.left; y=r.bottom+12; }
+    else if(r.top>bh+16){ x=r.left; y=r.top-bh-12; }
+    else if(vw-r.right>bw+16){ x=r.right+12; y=r.top; }
+    else { x=r.left-bw-12; y=r.top; }
+    box.style.left=Math.max(12,Math.min(vw-bw-12,x))+'px';
+    box.style.top=Math.max(12,Math.min(vh-bh-12,y))+'px';
+  }
+  function show(){
+    const zh=S.lang==='zh', all=steps(), st=all[i];
+    box.innerHTML='';
+    const h=document.createElement('h4'); h.textContent=st.t;
+    const p=document.createElement('p'); p.textContent=st.d;
+    const tb=document.createElement('div'); tb.className='tb';
+    const n=document.createElement('span'); n.className='n'; n.textContent=`${i+1}/${all.length}`;
+    const sk=document.createElement('button'); sk.textContent=zh?'略過':'Bỏ qua'; sk.onclick=end;
+    const go=document.createElement('button'); go.className='go';
+    go.textContent= i<all.length-1 ? (zh?'下一步':'Tiếp') : (zh?'開始使用':'Bắt đầu');
+    go.onclick=()=>{ if(i<all.length-1){ i++; show(); } else end(); };
+    tb.append(n); if(i<all.length-1) tb.append(sk); tb.append(go);
+    box.append(h,p,tb);
+    requestAnimationFrame(place);
+  }
+  function start(){
+    if(box) return;
+    if(S.view!=='map') setView('map');
+    if(document.body.classList.contains('mlmin')&&typeof setMapListMin==='function') setMapListMin(false,true);
+    i=0;
+    hole=document.createElement('div'); hole.id='tourHole';
+    box=document.createElement('div'); box.id='tourBox';
+    box.setAttribute('role','dialog'); box.setAttribute('aria-live','polite');
+    document.body.append(hole,box);
+    window.addEventListener('resize',place);
+    show();
+  }
+  const bt=$('#bTour'); if(bt) bt.onclick=start;
+  let seen=false; try{ seen=!!localStorage.getItem(KEY); }catch(e){}
+  if(!seen) setTimeout(start,700);
+})();
 </script>
 
 <script>
@@ -5529,7 +5644,7 @@ function fieldsOf(cells){
 }
 const sigF=f=>JSON.stringify([f.name||'',f.sex,f.gvcn||'',f.interp||'',f.doc||'',+f.ph||0]);
 const sigOf=p=>sigF(p);
-const fieldsFor=p=>({name:p.name||'',sex:p.sex==='f'?'Nữ':'Nam',gvcn:p.gvcn||'',
+const fieldsFor=p=>({name:p.name||'',sex:p.sex==='f'?'Nữ':p.sex==='m'?'Nam':'',gvcn:p.gvcn||'',
                      interp:p.interp||'',doc:p.doc||'',ph:p.ph||''});
 
 /* GS.hold: đang xem trọn một phiên cũ mở từ Drive. Ngừng đồng bộ để danh sách cũ và Sheet không ghi đè nhau;

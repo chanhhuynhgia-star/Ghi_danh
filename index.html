@@ -5316,7 +5316,7 @@ function refreshRoom(){
     });
     q('.rdh').appendChild(g); H[k]=g;
     const c=document.createElement('label'); c.className='rdchip'; c.style.borderColor=col;
-    c.innerHTML='<span class="cap"></span><input type="text" inputmode="numeric" autocomplete="off">';
+    c.innerHTML='<span class="cap"></span><input type="text" inputmode="numeric" autocomplete="off" data-num>';
     const inp=c.querySelector('input');
     inp.addEventListener('input',()=>{
       const v=parseInt(inp.value,10); if(!isFinite(v)||v!==lim(k,v)) return;   // chờ gõ xong nếu số chưa hợp lệ

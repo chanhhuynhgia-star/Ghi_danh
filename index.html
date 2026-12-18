@@ -787,6 +787,21 @@ body.mlmin #mapsplit{display:none}
 #sethead h3{margin:0;font-size:var(--fs-lg);font-weight:var(--fw-strong);letter-spacing:-.02em}
 #settabs{margin:12px 18px 0;flex:0 0 auto}
 #setpanes{flex:1;overflow-y:auto;padding:18px 18px 24px}
+#dragtip{position:fixed;z-index:10000;pointer-events:none;display:none;background:#1b2c3c;color:#fff;
+  border-radius:9px;padding:6px 10px;font-size:12px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:nowrap}
+#dragtip.on{display:block}
+#dragtip b{display:block;font-size:14px;font-weight:700}
+#dragtip span{opacity:.78}
+.rdhint{margin:0 0 8px;font-size:12.5px;color:var(--sub,#6b7680)}
+#roomdiag{position:relative;margin:0 auto 4px;max-width:none}
+#roomdiag .rdsvg{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#roomdiag .rdh1:hover .v,#roomdiag .rdh1.on .v{stroke-width:4}
+#roomdiag .rdh1.on .grip{r:9}
+.rdchip{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;
+  background:var(--panel,#fff);border:1.5px solid;border-radius:8px;padding:2px 4px 3px;width:64px;box-sizing:border-box;cursor:text}
+.rdchip .cap{font-size:10.5px;line-height:1.2;color:var(--sub,#6b7680);white-space:nowrap}
+.rdchip input{width:52px;border:0;background:transparent;text-align:center;font:600 13.5px/1.2 inherit;padding:1px 0;color:inherit}
+.rdchip input:focus{outline:2px solid #0a84ff;border-radius:4px}
 .spane{display:none}
 .spane.on{display:block}
 #setpanes .grp:last-child{margin-bottom:0}
@@ -1521,6 +1536,11 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
       </div>
     </section>
     <section class="spane" id="s-room">
+      <div class="grp" id="rdgrp">
+        <h2>Sơ đồ phòng</h2>
+        <p class="rdhint">Kéo các đường trên hình, hoặc gõ số ngay vào ô. Đơn vị: cm.</p>
+        <div id="roomdiag"></div>
+      </div>
       <div class="grp">
         <h2>Kích thước phòng</h2>
         <div class="row"><label>Chiều ngang phòng</label><input type="text" inputmode="numeric" data-num autocomplete="off" id="roomWidth" min="100" max="3000" step="10"><span class="unit">cm</span></div>
@@ -1778,7 +1798,7 @@ const I18N={
  'Xếp tự động':'自動排位','Bỏ hết số ghế':'清除座號',
  'Số ghế':'座位數','Ghế nam':'乾位','Ghế nữ':'坤位','Lấy theo danh sách ghi danh':'依名單設定','Áp dụng':'套用',
  'Kích thước phòng':'場地尺寸','Nhập tay':'手動設定','Nam · số cột':'乾 · 欄數','Nam · số hàng':'乾 · 排數','Nữ · số cột':'坤 · 欄數','Nữ · số hàng':'坤 · 排數','Lề tường phải':'右牆留白','Lề tường sau':'後牆留白','hàng':'排','Đường chỉnh':'調整線','Chiều ngang phòng':'場地寬','Chiều dài phòng':'場地長',
- 'Chiều dài sân khấu':'舞台長','講台 · vị trí':'講台 · 位置','Về mặc định':'恢復預設','佛座 · chiều ngang':'佛座 · 寬','佛座 · chiều dọc':'佛座 · 深','講台 · chiều ngang':'講台 · 寬','講台 · chiều dọc':'講台 · 深','Lề tường trái':'左牆留白',
+ 'Chiều dài sân khấu':'舞台長','Sơ đồ phòng':'場地圖','Kéo các đường trên hình, hoặc gõ số ngay vào ô. Đơn vị: cm.':'拖曳圖上的線，或直接在框內輸入數字。單位：公分。','講台 · vị trí':'講台 · 位置','Về mặc định':'恢復預設','佛座 · chiều ngang':'佛座 · 寬','佛座 · chiều dọc':'佛座 · 深','講台 · chiều ngang':'講台 · 寬','講台 · chiều dọc':'講台 · 深','Lề tường trái':'左牆留白',
  'Ghế và lối đi':'座椅與走道','Ngang ghế':'椅寬','Sâu ghế':'椅深',
  'Cách ngang':'橫向間距','Cách dọc':'縱向間距','Lối đi giữa':'中央走道','Lối đi phụ':'次走道',
  'Số ghế rồi mới chia lối phụ':'幾張後設次走道','cm':'公分','ghế':'位',
@@ -1869,7 +1889,7 @@ const I18N={
    '僅所選格子會被壓扁。已壓扁的格子角上有小圓點，該點不會列印。'
 };
 function L(t){ return (S.lang==='zh' && I18N[t]) ? I18N[t] : t; }
-const TRANS_SEL='.papernote,#tabs button,.grp>h2,.blk>h3,#bSet .lb,.row>label,.row>label>span,.pane .btn,.unit,.seg button,#toolbar .btn,'+
+const TRANS_SEL='.papernote,.rdhint,#tabs button,.grp>h2,.blk>h3,#bSet .lb,.row>label,.row>label>span,.pane .btn,.unit,.seg button,#toolbar .btn,'+
   '#pdfbox h3,#pdfbox li .tx,#pdfhow summary .tx,#pdfbox .btn,#pdfguides span,#paper option,#sheetSize option,dl.keys dt,dl.keys dd,.note,'+
   '#klPreset option,#klTitleAlign option,#klCellStyle option,#klInk option,#klTextColor option,#klAlignH option,#klAlignV option,'+
   '#setbox .btn,#sethead h3';
@@ -4287,6 +4307,18 @@ function stageSVG(W, H, small){
    <rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" rx="8" fill="#fff" stroke="#c9a227" stroke-width="1.2"/>
    <text x="${P.x+P.w/2}" y="${P.y+P.h/2+fsP*0.36}" text-anchor="middle" font-size="${fsP}" font-weight="700" fill="#6b7680">講台</text>`;
 }
+/* bong bóng số đo đi theo tay khi kéo đường chỉnh phòng */
+function dragTip(ev,html){
+  let t=document.getElementById('dragtip');
+  if(!html){ if(t) t.classList.remove('on'); return; }
+  if(!t){ t=document.createElement('div'); t.id='dragtip'; document.body.appendChild(t); }
+  t.innerHTML=html; t.classList.add('on');
+  const w=t.offsetWidth, h=t.offsetHeight, x=ev.clientX, y=ev.clientY;
+  t.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';
+  t.style.top=(y-h-34>6 ? y-h-34 : y+30)+'px';
+}
+function roomSizeLine(){ const R=S.room;
+  return (S.lang==='zh'?'場地 ':'Phòng ')+R.roomWidth+' × '+R.roomLength+' cm'; }
 function renderMap(){
   const box=$('#mapview'); if(!box) return;
   const zh=S.lang==='zh', R=S.room;
@@ -4611,8 +4643,9 @@ function renderMap(){
     const sc=()=>{ const r=svg.getBoundingClientRect(); const vb=(svg.getAttribute('viewBox')||'0 0 1 1').split(/\s+/).map(Number);
       return {x:vb[2]/(r.width||1), y:vb[3]/(r.height||1)}; };
     const r5=v=>Math.round(v/5)*5;
-    const startDrag=(e,cursor,apply)=>{
+    const startDrag=(e,cursor,apply,tip)=>{
       e.preventDefault(); e.stopPropagation();
+      if(tip) dragTip(e,tip());
       dragFreeze=svg.getAttribute('viewBox');
       const k=sc(), x0=e.clientX, y0=e.clientY, snap0=JSON.stringify(S.room);
       let raf=null, moved=false;
@@ -4620,11 +4653,12 @@ function renderMap(){
         const dx=(ev.clientX-x0)*k.x, dy=(ev.clientY-y0)*k.y;
         if(!moved){ if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<3) return; moved=true; snap(); }
         apply(dx,dy);
+        if(tip) dragTip(ev,tip());
         if(!raf) raf=requestAnimationFrame(()=>{ raf=null; refreshRoom(); renderMap(); });
       };
       const up=()=>{
         document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up);
-        document.body.style.cursor=''; dragFreeze=null;
+        document.body.style.cursor=''; dragFreeze=null; dragTip(null);
         if(moved && S.room.podiumX!=null){       // chốt vị trí 講台 sau khi đã tránh 佛座
           const g=stageGeom(S.room.roomWidth,S.room.stageLength,false);
           S.room.podiumX=r5(g.P.x); S.room.podiumY=r5(g.P.y);
@@ -4636,12 +4670,12 @@ function renderMap(){
     };
     const T=zh?{w:'拖曳調整寬度',h:'拖曳調整深度',wh:'拖曳調整大小',mv:'拖曳移動講台'}
               :{w:'Kéo để đổi chiều ngang',h:'Kéo để đổi chiều dọc',wh:'Kéo để đổi kích thước',mv:'Kéo để dời 講台'};
-    const mk=(tag,attrs,cursor,title,apply)=>{
+    const mk=(tag,attrs,cursor,title,apply,tip)=>{
       const el=document.createElementNS(svgNS,tag);
       Object.entries(attrs).forEach(([a,v])=>el.setAttribute(a,v));
       el.setAttribute('class','gline sh'); el.style.cursor=cursor;
       const t=document.createElementNS(svgNS,'title'); t.textContent=title; el.appendChild(t);
-      el.addEventListener('mousedown',e=>startDrag(e,cursor,apply));
+      el.addEventListener('mousedown',e=>startDrag(e,cursor,apply,tip));
       hg.appendChild(el); return el;
     };
     const HIT=14, maxH=()=>Math.max(20,S.room.stageLength-20);
@@ -4650,20 +4684,21 @@ function renderMap(){
       const P=G.P, px0=P.x, py0=P.y;
       mk('rect',{x:P.x,y:P.y,width:P.w,height:P.h,rx:8,fill:'transparent','pointer-events':'all'},'move',T.mv,(dx,dy)=>{
         S.room.podiumX=r5(clamp(px0+dx,0,W-P.w)); S.room.podiumY=r5(clamp(py0+dy,0,SL-P.h));
-      });
+      },()=>`<b>講台</b><span>${zh?'距左牆':'Cách tường trái'} ${S.room.podiumX} cm · ${zh?'距前牆':'cách tường trên'} ${S.room.podiumY} cm</span>`);
     }
     const box=(B,which,centered)=>{
       const w0=S.room[which+'W'], h0=S.room[which+'H'];
       const setW=dx=>{ S.room[which+'W']=r5(clamp(w0+(centered?2*dx:dx),40,W-20)); };
       const setH=dy=>{ S.room[which+'H']=r5(clamp(h0+dy,20,maxH())); };
       const pinPodium=()=>{ if(which==='podium'&&S.room.podiumX==null){ S.room.podiumX=G.P.x; S.room.podiumY=G.P.y; } };
-      mk('rect',{x:B.x+B.w-HIT/2,y:B.y+HIT/2,width:HIT,height:Math.max(1,B.h-HIT),fill:'transparent','pointer-events':'all'},'ew-resize',T.w,dx=>{ pinPodium(); setW(dx); });
-      mk('rect',{x:B.x+HIT/2,y:B.y+B.h-HIT/2,width:Math.max(1,B.w-HIT),height:HIT,fill:'transparent','pointer-events':'all'},'ns-resize',T.h,(dx,dy)=>{ pinPodium(); setH(dy); });
+      const tp=()=>`<b>${which==='altar'?'佛座':'講台'}: ${S.room[which+'W']} × ${S.room[which+'H']} cm</b><span>${zh?'寬 × 深':'Ngang × dọc'}</span>`;
+      mk('rect',{x:B.x+B.w-HIT/2,y:B.y+HIT/2,width:HIT,height:Math.max(1,B.h-HIT),fill:'transparent','pointer-events':'all'},'ew-resize',T.w,dx=>{ pinPodium(); setW(dx); },tp);
+      mk('rect',{x:B.x+HIT/2,y:B.y+B.h-HIT/2,width:Math.max(1,B.w-HIT),height:HIT,fill:'transparent','pointer-events':'all'},'ns-resize',T.h,(dx,dy)=>{ pinPodium(); setH(dy); },tp);
       if(centered)                               // 佛座 nằm giữa: tay cầm bên trái cũng đổi bề ngang
-        mk('rect',{x:B.x-HIT/2,y:B.y+HIT/2,width:HIT,height:Math.max(1,B.h-HIT),fill:'transparent','pointer-events':'all'},'ew-resize',T.w,dx=>setW(-dx));
-      mk('circle',{cx:B.x+B.w,cy:B.y+B.h,r:7,fill:'#fff',stroke:'#0a84ff','stroke-width':2},'nwse-resize',T.wh,(dx,dy)=>{ pinPodium(); setW(dx); setH(dy); });
-      mk('circle',{cx:B.x+B.w,cy:B.y+B.h/2,r:4.5,fill:'#0a84ff',stroke:'#fff','stroke-width':1.5},'ew-resize',T.w,dx=>{ pinPodium(); setW(dx); });
-      mk('circle',{cx:B.x+B.w/2,cy:B.y+B.h,r:4.5,fill:'#0a84ff',stroke:'#fff','stroke-width':1.5},'ns-resize',T.h,(dx,dy)=>{ pinPodium(); setH(dy); });
+        mk('rect',{x:B.x-HIT/2,y:B.y+HIT/2,width:HIT,height:Math.max(1,B.h-HIT),fill:'transparent','pointer-events':'all'},'ew-resize',T.w,dx=>setW(-dx),tp);
+      mk('circle',{cx:B.x+B.w,cy:B.y+B.h,r:7,fill:'#fff',stroke:'#0a84ff','stroke-width':2},'nwse-resize',T.wh,(dx,dy)=>{ pinPodium(); setW(dx); setH(dy); },tp);
+      mk('circle',{cx:B.x+B.w,cy:B.y+B.h/2,r:4.5,fill:'#0a84ff',stroke:'#fff','stroke-width':1.5},'ew-resize',T.w,dx=>{ pinPodium(); setW(dx); },tp);
+      mk('circle',{cx:B.x+B.w/2,cy:B.y+B.h,r:4.5,fill:'#0a84ff',stroke:'#fff','stroke-width':1.5},'ns-resize',T.h,(dx,dy)=>{ pinPodium(); setH(dy); },tp);
     };
     box(G.A,'altar',true);
     box(G.P,'podium',false);
@@ -4763,19 +4798,22 @@ function renderMap(){
       const vb=(svg.getAttribute('viewBox')||'0 0 1 1').split(/\s+/).map(Number);
       return axis==='x' ? vb[2]/(r.width||1) : vb[3]/(r.height||1);
     };
-    const drag=(e,key,sign,axis,lo,hi)=>{
+    const drag=(e,key,sign,axis,lo,hi,label)=>{
       e.preventDefault(); e.stopPropagation();
+      const tip=ev=>dragTip(ev,`<b>${L(label)}: ${S.room[key]} cm</b><span>${roomSizeLine()}</span>`);
+      tip(e);
       dragFreeze=svg.getAttribute('viewBox');    // giữ khung nhìn đứng yên khi kéo
       const start=S.room[key]||0, s0=(axis==='x'?e.clientX:e.clientY), sc=toScale(axis);
       let raf=null;
       const mv=ev=>{
         const d=((axis==='x'?ev.clientX:ev.clientY)-s0)*sc*sign;
         S.room[key]=clamp(Math.round((start+d)/5)*5, lo, hi);
+        tip(ev);
         if(!raf) raf=requestAnimationFrame(()=>{ raf=null; refreshRoom(); renderMap(); });
       };
       const up=()=>{
         document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up);
-        document.body.style.cursor=''; dragFreeze=null; renderMap();
+        document.body.style.cursor=''; dragFreeze=null; dragTip(null); renderMap();
       };
       document.body.style.cursor = axis==='x'?'col-resize':'row-resize';
       document.addEventListener('mousemove',mv); document.addEventListener('mouseup',up);
@@ -4786,7 +4824,7 @@ function renderMap(){
         <line class="hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="16"/>`;
       g2.style.cursor = axis==='x'?'col-resize':'row-resize';
       const t=document.createElementNS(svgNS,'title'); t.textContent=label; g2.appendChild(t);
-      g2.addEventListener('mousedown',e=>drag(e,key,sign,axis,lo,hi));
+      g2.addEventListener('mousedown',e=>drag(e,key,sign,axis,lo,hi,label));
       gl.appendChild(g2);
     };
     const H=R.roomLength, W=R.roomWidth;
@@ -5179,7 +5217,121 @@ function refreshRoom(){
   Object.keys(S.room).forEach(k=>{ const el=$('#'+k); if(el) el.value=S.room[k]; });
   Object.keys(S.grid).forEach(k=>{ const el=$('#'+k); if(el) el.value=S.grid[k]; });
   gridBox();
+  if(window.roomDiagUpdate) window.roomDiagUpdate();
 }
+/* sơ đồ phòng trong Cài đặt: kéo đường hoặc gõ số ngay trên hình, khớp hai chiều với các ô số bên dưới */
+(()=>{
+  const box=document.getElementById('roomdiag'); if(!box) return;
+  const NS='http://www.w3.org/2000/svg', zh=()=>S.lang==='zh';
+  const PX=72, PT=52, PB=52, MAXH=440;
+  const svg=document.createElementNS(NS,'svg'); svg.setAttribute('class','rdsvg'); box.appendChild(svg);
+  svg.innerHTML='<rect class="rdroom" fill="#fff" stroke="#1b2c3c" stroke-width="2"/>'+
+    '<rect class="rdstage" fill="#fbf4dd"/><g class="rdalt"></g>'+
+    '<rect class="rdseat" fill="#eef4fc" stroke="#9fb8d8" stroke-dasharray="5,4"/>'+
+    '<text class="rdseatt" text-anchor="middle" font-size="12" fill="#7b8fa6"></text><g class="rdh"></g>';
+  const q=c=>svg.querySelector(c), at=(el,o)=>{ Object.entries(o).forEach(([a,v])=>el.setAttribute(a,v)); return el; };
+  // key, chữ Việt, chữ Hoa, màu, trục, chiều
+  const DEF=[['roomWidth','Ngang phòng','場地寬','#1b2c3c','x',1],
+             ['roomLength','Dài phòng','場地長','#1b2c3c','y',1],
+             ['stageLength','Sân khấu','舞台長','#a8841a','y',1],
+             ['wallMarginLeft','Lề trái','左留白','#b5322a','x',1],
+             ['wallMarginRight','Lề phải','右留白','#b5322a','x',-1],
+             ['wallMarginBottom','Lề sau','後留白','#b5322a','y',-1]];
+  const H={}, C={};
+  const lim=(k,v)=>{
+    const el=document.getElementById(k), R=S.room;
+    let lo=el&&el.hasAttribute('min')?+el.min:0, hi=el&&el.hasAttribute('max')?+el.max:5000;
+    if(k==='stageLength') hi=Math.min(hi,Math.max(lo,(+R.roomLength||0)-200));
+    if(k==='wallMarginBottom') hi=Math.min(hi,Math.max(0,(+R.roomLength||0)-(+R.stageLength||0)-100));
+    if(k==='wallMarginLeft'||k==='wallMarginRight') hi=Math.min(hi,Math.max(0,((+R.roomWidth||0)-100)/2));
+    return clamp(Math.round(v),lo,hi);
+  };
+  let s=1, drag=null, raf=null;
+  DEF.forEach(([k,vi,cn,col,axis,sign])=>{
+    const g=document.createElementNS(NS,'g'); g.setAttribute('class','rdh1'); g.dataset.k=k;
+    g.style.cursor=axis==='x'?'col-resize':'row-resize';
+    const dashed=/wallMargin/.test(k);
+    g.innerHTML=`<line class="v" stroke="${col}" stroke-width="${dashed?2:3}" ${dashed?'stroke-dasharray="7,5"':''}/>`+
+      `<line class="hit" stroke="transparent" stroke-width="24"/>`+
+      `<circle class="grip" r="7" fill="#fff" stroke="${col}" stroke-width="2.2"/>`;
+    g.addEventListener('pointerdown',e=>{
+      e.preventDefault(); e.stopPropagation();
+      drag={k,axis,sign,start:+S.room[k]||0,p0:axis==='x'?e.clientX:e.clientY,moved:false,s,label:zh()?cn:vi};
+      g.classList.add('on'); tip(e);
+      document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+    });
+    q('.rdh').appendChild(g); H[k]=g;
+    const c=document.createElement('label'); c.className='rdchip'; c.style.borderColor=col;
+    c.innerHTML='<span class="cap"></span><input type="text" inputmode="numeric" autocomplete="off">';
+    const inp=c.querySelector('input');
+    inp.addEventListener('input',()=>{
+      const v=parseInt(inp.value,10); if(!isFinite(v)||v!==lim(k,v)) return;   // chờ gõ xong nếu số chưa hợp lệ
+      S.room[k]=v; const el=document.getElementById(k); if(el) el.value=v; renderMap(); update();
+    });
+    inp.addEventListener('change',()=>{ snap(); S.room[k]=lim(k,parseInt(inp.value,10)||0); refreshRoom(); renderMap(); });
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter') inp.blur(); });
+    box.appendChild(c); C[k]={c,inp,vi,cn};
+    const src=document.getElementById(k);       // gõ ở ô bên dưới thì hình cũng đổi theo
+    if(src) src.addEventListener('input',()=>update());
+  });
+  function tip(ev){ dragTip(ev,`<b>${drag.label}: ${S.room[drag.k]} cm</b><span>${roomSizeLine()}</span>`); }
+  function mv(ev){
+    if(!drag) return;
+    const d=((drag.axis==='x'?ev.clientX:ev.clientY)-drag.p0)/drag.s*drag.sign;
+    if(!drag.moved){ if(Math.abs(d*drag.s)<2) return; drag.moved=true; snap(); }
+    const step=/^room/.test(drag.k)?10:5;
+    S.room[drag.k]=lim(drag.k,Math.round((drag.start+d)/step)*step);
+    tip(ev); update();
+    if(!raf) raf=requestAnimationFrame(()=>{ raf=null; refreshRoom(); renderMap(); });
+  }
+  function up(){
+    document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+    if(drag&&H[drag.k]) H[drag.k].classList.remove('on');
+    drag=null; dragTip(null); refreshRoom(); renderMap(); update();
+  }
+  function update(){
+    const R=S.room, W=Math.max(100,+R.roomWidth||600), Ht=Math.max(100,+R.roomLength||1200);
+    const avail=Math.max(260,(box.parentElement&&box.parentElement.clientWidth)||340);
+    s=drag?drag.s:Math.min((avail-2*PX)/W, MAXH/Ht);
+    const w=W*s, h=Ht*s, VW=w+2*PX, VH=h+PT+PB;
+    at(svg,{width:VW,height:VH,viewBox:`0 0 ${VW} ${VH}`});
+    box.style.width=VW+'px'; box.style.height=VH+'px';
+    const X=v=>PX+v*s, Y=v=>PT+v*s;
+    const SL=clamp(+R.stageLength||0,0,Ht), ml=+R.wallMarginLeft||0, mr=+R.wallMarginRight||0, mb=+R.wallMarginBottom||0;
+    at(q('.rdroom'),{x:X(0),y:Y(0),width:w,height:h});
+    at(q('.rdstage'),{x:X(0)+1,y:Y(0)+1,width:Math.max(0,w-2),height:Math.max(0,SL*s-1)});
+    const alt=q('.rdalt'); alt.setAttribute('transform',`translate(${X(0)},${Y(0)}) scale(${s})`);
+    alt.innerHTML=SL>20?stageSVG(W,SL,false):'';
+    const sw=Math.max(0,(W-ml-mr)*s), sh=Math.max(0,(Ht-mb-SL)*s);
+    at(q('.rdseat'),{x:X(ml),y:Y(SL),width:sw,height:sh});
+    const st=q('.rdseatt'); at(st,{x:X(ml)+sw/2,y:Y(SL)+sh/2+4}); st.textContent=sh>16&&sw>50?(zh()?'座位區':'Vùng ghế'):'';
+    const pos={roomWidth:['x',W,0,Ht], roomLength:['y',Ht,0,W], stageLength:['y',SL,0,W],
+               wallMarginLeft:['x',ml,SL,Ht], wallMarginRight:['x',W-mr,SL,Ht], wallMarginBottom:['y',Ht-mb,0,W]};
+    Object.entries(pos).forEach(([k,[ax,v,a,b]])=>{
+      const g=H[k], L1=ax==='x'?{x1:X(v),x2:X(v),y1:Y(a),y2:Y(b)}:{y1:Y(v),y2:Y(v),x1:X(a),x2:X(b)};
+      g.querySelectorAll('line').forEach(l=>at(l,L1));
+      at(g.querySelector('.grip'),ax==='x'?{cx:X(v),cy:(Y(a)+Y(b))/2}:{cx:(X(a)+X(b))/2,cy:Y(v)});
+    });
+    const mid=Y((SL+Ht-mb)/2), gap=46;
+    const P={roomWidth:[X(W/2),PT/2], roomLength:[X(W/2),Y(Ht)+PB/2],
+             stageLength:[PX/2,Y(SL/2)], wallMarginLeft:[PX/2,mid],
+             wallMarginRight:[X(W)+PX/2,mid], wallMarginBottom:[X(W)+PX/2,Y(Ht-mb/2)]};
+    if(P.wallMarginLeft[1]-P.stageLength[1]<gap) P.wallMarginLeft[1]=P.stageLength[1]+gap;
+    if(P.wallMarginBottom[1]-P.wallMarginRight[1]<gap) P.wallMarginBottom[1]=P.wallMarginRight[1]+gap;
+    Object.entries(C).forEach(([k,o])=>{
+      o.c.style.left=P[k][0]+'px'; o.c.style.top=P[k][1]+'px';
+      o.c.querySelector('.cap').textContent=zh()?o.cn:o.vi;
+      if(document.activeElement!==o.inp) o.inp.value=S.room[k];
+    });
+  }
+  window.roomDiagUpdate=update;
+  const later=()=>setTimeout(update,0);
+  document.querySelectorAll('#settabs button[data-sp="s-room"]').forEach(b=>b.addEventListener('click',later));
+  const bs=document.getElementById('bSet'); if(bs) bs.addEventListener('click',later);
+  const lg=document.getElementById('lang'); if(lg) lg.addEventListener('change',later);
+  window.addEventListener('resize',later);
+  update();
+})();
 /* ô nhập tay hàng × cột: ẩn sau nút "Tự nhập hàng và ghế"; tự mở khi đang có số nhập tay */
 var gridOpen=false;
 function gridBox(force){

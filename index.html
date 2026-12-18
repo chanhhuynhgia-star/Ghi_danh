@@ -5682,17 +5682,17 @@ restoreFonts();                                  // font đã nạp lần trư�
   ];
   const PRINT=zh=>[
       {sel:'#pagewrap', enter:'list', t:zh?'名單就是要印的疏文':'Danh sách là bản sẽ in', b:zh?[
-          ['📜','這張就是印出來的疏文，姓名照排列好'],['🔄','姓名來自「報名」和「座位圖」，那邊改，這裡跟著改'],['✏️','雙擊一格可直接改字']]
-        :[['📜','Đây là tờ sớ sẽ in ra, tên xếp sẵn theo hàng'],['🔄','Tên lấy từ Ghi danh và Sơ đồ, sửa ở đó thì tờ này đổi theo'],['✏️','Bấm đúp một ô để sửa chữ ngay trên tờ']]},
-      {sel:['#rowSplit','#p-page'], enter:'page', t:zh?'紙張與分兩頁':'Khổ giấy và chia đôi trang', b:zh?[
-          ['📏','先量疏文紙，到「設定 › 紙張」改尺寸（預設 358 × 255 mm）'],['✂️','印表機只能印 A4：打開「列印時分兩頁」→ 印兩張 A4 再拼起來']]
-        :[['📏','Đo tờ sớ thật, chỉnh ở Cài đặt › Khổ giấy (mặc định 358 × 255 mm)'],['✂️','Máy in chỉ in A4: bật Chia đôi trang → in 2 tờ A4 rồi ghép lại']]},
-      {sel:'#tabs button[data-p="p-page"]', t:zh?'版面':'Bố cục', b:zh?[
-          ['🧱','欄數、邊距、行距都在這裡調'],['👀','改多少，右邊的疏文就跟著變多少']]
-        :[['🧱','Số cột, lề, khoảng cách hàng chỉnh ở đây'],['👀','Chỉnh tới đâu, tờ sớ bên cạnh đổi tới đó']]},
-      {sel:'#tabs button[data-p="p-head"]', t:zh?'標題':'Tiêu đề', b:zh?[
-          ['🏷️','設定標題欄數和每一欄的內容']]
-        :[['🏷️','Chọn số cột tiêu đề và chữ trong từng cột']]},
+          ['📜','這張就是印出來的疏文，姓名照排列好'],['🔄','姓名來自「報名」和「座位圖」，那邊改，這裡跟著改']]
+        :[['📜','Đây là tờ sớ sẽ in ra, tên xếp sẵn theo hàng'],['🔄','Tên lấy từ Ghi danh và Sơ đồ, sửa ở đó thì tờ này đổi theo']]},
+      {sel:['#tabs button[data-p="p-page"]','#p-page'], enter:'page', t:zh?'第 1 步：版面':'Bước 1: Bố cục', b:zh?[
+          ['📏','先量疏文紙，到「設定 › 紙張」改尺寸（預設 358 × 255 mm）'],['✂️','印表機只能印 A4：打開「列印時分兩頁」→ 印兩張 A4 再拼起來'],['🧱','選每一段的欄數、邊距，右邊的疏文跟著變']]
+        :[['📏','Đo tờ sớ thật, chỉnh ở Cài đặt › Khổ giấy (mặc định 358 × 255 mm)'],['✂️','Máy in chỉ in A4: bật Chia đôi trang → in 2 tờ A4 rồi ghép lại'],['🧱','Chọn số cột từng khoảng, lề, khoảng cách. Tờ sớ bên cạnh đổi theo']]},
+      {sel:['#tabs button[data-p="p-head"]','#p-head'], enter:'head', t:zh?'第 2 步：填標題':'Bước 2: Điền tiêu đề', b:zh?[
+          ['🕒','第一欄：時間'],['📍','第二欄：地點'],['🏷️','第三欄以後：其他標題內容'],['➕','要多一欄或少一欄：改「標題欄數」，或按 × 刪除']]
+        :[['🕒','Cột 1: thời gian'],['📍','Cột 2: địa điểm'],['🏷️','Cột 3 trở đi: các nội dung tiêu đề khác'],['➕','Thêm hay bớt cột: đổi Tổng số cột tiêu đề, hoặc bấm × để xoá']]},
+      {sel:'#pagewrap', enter:'list', t:zh?'第 3 步：檢查疏文':'Bước 3: Xem lại tờ sớ', b:zh?[
+          ['👀','看一遍標題和姓名'],['✏️','哪裡要改，雙擊那一格直接改']]
+        :[['👀','Đọc lại tiêu đề và tên trên tờ'],['✏️','Chỗ nào cần sửa, bấm đúp vào ô đó để sửa ngay']]},
       {sel:'#bPrint', t:zh?'列印':'In ra', b:zh?[
           ['🖨️','按「列印」→ 選好選項 → 開啟列印對話框'],['💡','第一次列印：點「第一次列印？看設定方法」']]
         :[['🖨️','Bấm In → chọn tuỳ chọn → Mở hộp thoại in'],['💡','Lần đầu in: bấm "Lần đầu in? Xem cách cài đặt"']]},
@@ -5749,6 +5749,7 @@ restoreFonts();                                  // font đã nạp lần trư�
     if(st.enter==='room'){ if(typeof showPane==='function') showPane('p-room'); if(typeof setPanel==='function') setPanel(false,false); }
     if(st.enter==='list'&&narrow&&typeof setPanel==='function') setPanel(true,false);
     if(st.enter==='page'){ if(typeof showPane==='function') showPane('p-page'); if(typeof setPanel==='function') setPanel(false,false); }
+    if(st.enter==='head'){ if(typeof showPane==='function') showPane('p-head'); if(typeof setPanel==='function') setPanel(false,false); }
     if(st.enter==='select'&&!mapSelMode){ mapSelMode=true; selTouched=true;
       if(window.DEMO){ mapSel.add('m:5'); mapSel.add('m:6'); } renderMap(); }
   }

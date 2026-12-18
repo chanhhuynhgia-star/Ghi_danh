@@ -821,7 +821,10 @@ body.mlmin #mapsplit{display:none}
 #roomdiag .rdh1:hover .v,#roomdiag .rdh1.on .v{stroke-width:4}
 #roomdiag .rdh1.on .grip{r:9}
 .rdchip{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;
-  background:var(--panel,#fff);border:1.5px solid;border-radius:8px;padding:2px 4px 3px;width:64px;box-sizing:border-box;cursor:text}
+  background:var(--panel,#fff);border:1.5px solid;border-radius:8px;padding:4px 4px 3px;width:92px;box-sizing:border-box;cursor:text}
+.rdchip .numbox{display:block;width:100%}
+.rdchip .numbox>input[data-num]{width:100%;box-sizing:border-box;padding:1px 20px 1px 6px;text-align:center;background:transparent;font:600 13.5px/1.25 inherit}
+.rdchip .stepper{top:0;bottom:0;right:0;width:16px}
 .rdchip .cap{font-size:10.5px;line-height:1.2;color:var(--sub,#6b7680);white-space:nowrap}
 .rdchip input{width:52px;border:0;background:transparent;text-align:center;font:600 13.5px/1.2 inherit;padding:1px 0;color:inherit}
 .rdchip input:focus{outline:2px solid #0a84ff;border-radius:4px}
@@ -1563,8 +1566,8 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
       <div class="grp" id="rdgrp">
         <h2>Sơ đồ phòng</h2>
         <p class="rdhint">Kéo các đường trên hình, hoặc gõ số ngay vào ô. Kéo 佛座 và 講台 để dời, kéo ô vuông nhỏ ở góc để đổi kích thước. Đơn vị: cm.</p>
-        <div class="row" style="justify-content:flex-end"><button class="btn" id="bRoomVVK" style="flex:0 0 auto" title="Phòng Võ Văn Kiệt: ngang 600, dài 1020, sân khấu 260, lề trái 35, lề phải 0, lề sau 115 (cm)">Về mặc định VVK</button></div>
         <div id="roomdiag"></div>
+        <div class="row" style="justify-content:center;margin:2px 0 10px"><button class="btn" id="bRoomVVK" style="flex:0 0 auto" title="Phòng Võ Văn Kiệt: ngang 600, dài 1020, sân khấu 260, lề trái 35, lề phải 0, lề sau 115 (cm)">Về mặc định VVK</button></div>
       </div>
       <div class="grp">
         <h2>Kích thước phòng</h2>
@@ -5365,7 +5368,7 @@ function refreshRoom(){
 (()=>{
   const box=document.getElementById('roomdiag'); if(!box) return;
   const NS='http://www.w3.org/2000/svg', zh=()=>S.lang==='zh';
-  const PX=72, PT=52, PB=52, MAXH=440;
+  const PX=104, PT=64, PB=72, MAXH=440;   // chừa đủ chỗ cho ô số hai bên, trên, dưới
   const svg=document.createElementNS(NS,'svg'); svg.setAttribute('class','rdsvg'); box.appendChild(svg);
   svg.innerHTML='<rect class="rdroom" fill="#fff" stroke="#1b2c3c" stroke-width="2"/>'+
     '<rect class="rdstage" fill="#fbf4dd"/><g class="rdalt"></g>'+
@@ -5406,6 +5409,7 @@ function refreshRoom(){
     const c=document.createElement('label'); c.className='rdchip'; c.style.borderColor=col;
     c.innerHTML='<span class="cap"></span><input type="text" inputmode="numeric" autocomplete="off" data-num>';
     const inp=c.querySelector('input');
+    { const se=document.getElementById(k); if(se) ['min','max','step'].forEach(a=>{ if(se.hasAttribute(a)) inp.setAttribute(a,se.getAttribute(a)); }); }   // ▲▼ bước giống ô bên dưới
     inp.addEventListener('input',()=>{
       const v=parseInt(inp.value,10); if(!isFinite(v)||v!==lim(k,v)) return;   // chờ gõ xong nếu số chưa hợp lệ
       S.room[k]=v; const el=document.getElementById(k); if(el) el.value=v; renderMap(); update();
@@ -5496,8 +5500,8 @@ function refreshRoom(){
       g.querySelectorAll('line').forEach(l=>at(l,L1));
       at(g.querySelector('.grip'),ax==='x'?{cx:X(v),cy:(Y(a)+Y(b))/2}:{cx:(X(a)+X(b))/2,cy:Y(v)});
     });
-    const mid=Y((SL+Ht-mb)/2), gap=46;
-    const P={roomWidth:[X(W/2),PT/2], roomLength:[X(W/2),Y(Ht)+PB/2],
+    const mid=Y((SL+Ht-mb)/2), gap=54;
+    const P={roomWidth:[X(W/2),PT/2-4], roomLength:[X(W/2),Y(Ht)+PB/2+6],
              stageLength:[PX/2,Y(SL/2)], wallMarginLeft:[PX/2,mid],
              wallMarginRight:[X(W)+PX/2,mid], wallMarginBottom:[X(W)+PX/2,Y(Ht-mb/2)]};
     if(P.wallMarginLeft[1]-P.stageLength[1]<gap) P.wallMarginLeft[1]=P.stageLength[1]+gap;

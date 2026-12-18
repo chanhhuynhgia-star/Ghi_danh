@@ -435,6 +435,18 @@ input.nosex::placeholder{color:#b3261e;font-weight:700}
 #previewbar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:300;background:#d98b1c;color:#fff;
   font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none;max-width:calc(100vw - 24px);text-align:center}
 @media print{#previewbar{display:none!important}}
+.pdfrender{position:fixed;left:0;top:0;z-index:-1;background:#fff;pointer-events:none}
+.pdfrender .cell.sel,.pdfrender .cell.cur{box-shadow:none}
+.pdfrender .cell.slot{outline:none!important;background:none!important}
+.pdfrender .cell.empty{background:none}
+.pdfrender .cell.ph,.pdfrender .mhandle,.pdfrender .inline-edit,.pdfrender .sheettag{display:none!important}
+.pdfrender .frame,.pdfrender .secline,.pdfrender .mline,.pdfrender .vline,.pdfrender .gapline{display:none}
+.pdfrender.guides .frame,.pdfrender.guides .secline,.pdfrender.guides .mline,.pdfrender.guides .vline{display:block}
+.pdfrender .sheet,.pdfrender .pdfpage{box-shadow:none!important;background:#fff}
+.pdfrender .printlegend{display:flex;flex-wrap:wrap;justify-content:center;gap:1mm 6mm;margin:0 0 3mm;font-size:10pt;color:var(--ink-strong)}
+.pdfrender .printlegend .li{display:inline-flex;align-items:center;gap:1.5mm;white-space:nowrap}
+.pdfrender .printlegend i{width:3mm;height:3mm;border-radius:50%;display:inline-block}
+.pdfrender .printlegend .rg,.pdfrender .printlegend .ct{color:var(--print-sub)}
 #tourHole{position:fixed;z-index:200;border-radius:10px;box-shadow:0 0 0 9999px rgba(20,16,12,.55);pointer-events:none;transition:all .2s}
 #tourBox{position:fixed;z-index:201;width:min(320px,calc(100vw - 24px));background:#fff;color:#1d1b18;border-radius:12px;
   padding:14px 16px 12px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:15px;line-height:1.45}
@@ -948,7 +960,7 @@ body.v-klu #toolbar #bStats{display:none}
 
 /* ---------- chữ Hán: 顏楷 chỉ từ 18px; không tô đậm giả; dòng thoáng hơn khi giao diện tiếng Hoa ---------- */
 :root{font-synthesis-weight:none}
-html:lang(zh) body :not(#page *,#sheets *,#seatsvg *,#klSheet *,#printarea *,.stattable *,.stattitle,
+html:lang(zh) body :not(#page *,#sheets *,#seatsvg *,#klSheet *,#printarea *,.pdfrender *,.stattable *,.stattitle,
   #sethead h3,#pdfbox h3,#fbox h3,#brand h1,#regtable .seatcell input){font-weight:var(--fw-regular)!important}
 html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-height:1.7}
 
@@ -1473,6 +1485,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
   <label id="pdfguides"><input type="checkbox" id="printGuides"><span>In kèm đường dựng hình</span></label>
   <div class="btnrow">
     <button class="btn" id="pdfCancel">Bỏ</button>
+    <button class="btn" id="pdfDl">Tải PDF</button>
     <button class="btn primary" id="pdfGo">Mở hộp thoại in</button>
   </div>
 </div></div>
@@ -1840,7 +1853,7 @@ const I18N={
  'Dữ liệu danh sách':'名單資料','Xoá hết…':'清空…',
  'Danh sách nằm trên Google Sheet. Đăng nhập và đồng bộ ở nút tài khoản.':'名單存放於 Google 試算表。請用帳號按鈕登入與同步。',
  'Chuẩn bị phòng':'場地準備','Xếp người vào ghế':'安排座位','In ấn':'列印','Giấy in':'紙張','Khung trang':'版面框架','Hàng tên':'姓名列',
- 'Chọn tệp font':'選擇字型檔','Bỏ':'取消','Mở hộp thoại in':'開啟列印視窗',
+ 'Chọn tệp font':'選擇字型檔','Bỏ':'取消','Mở hộp thoại in':'開啟列印視窗','Tải PDF':'下載 PDF',
  'Lưu thành PDF':'存成 PDF','Lần đầu in? Xem cách cài đặt':'第一次列印？看設定方法',
  'Ở mục Máy in, chọn Save as PDF hoặc Microsoft Print to PDF.':'印表機請選 Save as PDF 或 Microsoft Print to PDF。',
  'Tỉ lệ đặt 100%, bỏ chọn Headers and footers.':'縮放設為 100%，取消頁首頁尾。',
@@ -3410,6 +3423,7 @@ function openPdf(){
   $('#printGuides').checked=S.printGuides;
   $('#pdfguides').style.display = S.view==='print' ? 'flex' : 'none';
   $('#pdfmapopts').style.display = S.view==='map' ? 'block' : 'none';
+  $('#pdfDl').style.display = (S.view==='print'||S.view==='map') ? '' : 'none';
   if(S.view==='map' && window.PMPREV) PMPREV(null);
   $('#pdfsizeline').innerHTML =
     (S.lang==='zh'?'紙張尺寸請選 ':'Khổ giấy để ')+'<b id="pdfsize"></b>';
@@ -3424,6 +3438,68 @@ $('#bPrint').onclick=openPdf;
 $('#pdfCancel').onclick=()=>pdfmask.classList.remove('on');
 pdfmask.onclick=e=>{ if(e.target===pdfmask) pdfmask.classList.remove('on'); };
 $('#printGuides').onchange=()=>{ S.printGuides=$('#printGuides').checked; render(); };
+/* ---------- Tải PDF thẳng, không qua hộp thoại in: dựng ảnh từng trang rồi ghép thành PDF ---------- */
+function loadLib(src,ok){
+  return ok() ? Promise.resolve() : new Promise((res,rej)=>{
+    const sc=document.createElement('script'); sc.src=src; sc.onload=()=>res(); sc.onerror=()=>rej(new Error(src)); document.head.appendChild(sc);
+  });
+}
+async function downloadPdf(){
+  const zh=S.lang==='zh', btn=$('#pdfDl'), lab=btn.textContent;
+  if(S.view!=='print'&&S.view!=='map') return;
+  btn.disabled=true; btn.textContent=zh?'正在產生 PDF…':'Đang tạo PDF…';
+  const box=document.createElement('div'); box.className='pdfrender'+(S.printGuides?' guides':'');
+  box.setAttribute('translate','no');
+  let usedPA=false;
+  try{
+    await loadLib('lib/html2canvas.min.js',()=>!!window.html2canvas);
+    await loadLib('lib/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    const pages=[];                                  // {el, w, h, m}: khổ trang và lề (mm)
+    if(S.view==='print'){
+      render();                                      // cho tờ sớ và các nửa trang mới nhất
+      if(S.splitPrint){
+        document.querySelectorAll('#sheets .sheet').forEach(sh=>{ const c=sh.cloneNode(true); box.appendChild(c); pages.push({el:c,w:S.sheetW,h:S.sheetH,m:0}); });
+      } else {
+        const c=page.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('tabindex');
+        c.querySelectorAll('.mhandle,.inline-edit,#marquee').forEach(e=>e.remove());
+        c.style.transform='none'; c.style.boxShadow='none'; c.style.margin='0';
+        box.appendChild(c); pages.push({el:c,w:S.pw,h:S.ph,m:0});
+      }
+    } else {                                         // sơ đồ: dùng đúng vùng in như khi bấm in, khổ A4 dọc, lề 6 mm
+      fitForPrint(); usedPA=true;
+      const pa=$('#printarea'), wrap=document.createElement('div'); wrap.className='pdfpage';
+      wrap.style.cssText='width:198mm;padding:0;background:#fff';
+      [...pa.childNodes].forEach(n=>wrap.appendChild(n.cloneNode(true)));
+      box.appendChild(wrap); pages.push({el:wrap,w:210,h:297,m:6});
+    }
+    if(!pages.length) throw new Error('empty');
+    document.body.appendChild(box);
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const {jsPDF}=window.jspdf; let doc=null;
+    for(const pg of pages){
+      const cv=await window.html2canvas(pg.el,{scale:3,backgroundColor:'#ffffff',logging:false,useCORS:true});
+      const W=pg.w, H=pg.h;
+      if(!doc) doc=new jsPDF({orientation:W>H?'landscape':'portrait',unit:'mm',format:[W,H],compress:true});
+      else doc.addPage([W,H],W>H?'landscape':'portrait');
+      const aw=W-2*pg.m, ah=H-2*pg.m;
+      let iw=aw, ih=cv.height*aw/cv.width;            // giữ đúng tỉ lệ; sơ đồ dài quá thì thu cho vừa trang
+      if(ih>ah){ ih=ah; iw=cv.width*ah/cv.height; }
+      const x=pg.m+(aw-iw)/2, y=pg.m;
+      doc.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',x,y,iw,ih,undefined,'FAST');
+    }
+    doc.save(S.view==='map'?'so-do-cho-ngoi.pdf':'danh-sach-can-khon.pdf');
+    pdfmask.classList.remove('on');
+  }catch(e){
+    console.error(e);
+    toast(zh?'無法產生 PDF，請改用「開啟列印視窗」。':'Chưa tạo được PDF. Hãy dùng nút "Mở hộp thoại in".');
+  }finally{
+    box.remove();
+    if(usedPA){ document.body.classList.remove('pmode'); const pa=$('#printarea'); if(pa) pa.innerHTML=''; }
+    btn.disabled=false; btn.textContent=lab;
+  }
+}
+$('#pdfDl').onclick=downloadPdf;
 $('#pdfGo').onclick=()=>{
   pdfmask.classList.remove('on');
   fitForPrint();

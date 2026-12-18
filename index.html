@@ -941,9 +941,9 @@ body.v-klu #klutools{display:flex;align-items:center;gap:7px;margin-left:10px}
 body.v-klu #toolbar #bStats{display:none}
 #bFit,#klFit{--ic:var(--ic-fit)}
 #bFile{--ic:var(--ic-file)}
-#settabs button,#bFont,#bPodiumReset,#bAltarReset,#setClose{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#settabs button,#bFont,#bPodiumReset,#bAltarReset,#bRoomVVK,#setClose{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #setpanes .grp>h2{display:flex;align-items:center;gap:6px}
-#settabs button::before,#setpanes .grp>h2::before,#bFont::before,#bPodiumReset::before,#bAltarReset::before,#setClose::before{
+#settabs button::before,#setpanes .grp>h2::before,#bFont::before,#bPodiumReset::before,#bAltarReset::before,#bRoomVVK::before,#setClose::before{
   content:'';flex:0 0 auto;width:15px;height:15px;background-color:currentColor;
   -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 #setpanes .grp>h2::before{width:14px;height:14px}
@@ -955,7 +955,7 @@ body.v-klu #toolbar #bStats{display:none}
 #settabs button[data-sp=s-room],#s-room>.grp:nth-of-type(1)>h2{--ic:var(--ic-room)}
 #s-room>.grp:nth-of-type(2)>h2{--ic:var(--ic-stage)}
 #s-room>.grp:nth-of-type(3)>h2{--ic:var(--ic-seats)}
-#bPodiumReset,#bAltarReset{--ic:var(--ic-reset)}
+#bPodiumReset,#bAltarReset,#bRoomVVK{--ic:var(--ic-reset)}
 #setClose{--ic:var(--ic-close)}
 
 /* ---------- chữ Hán: 顏楷 chỉ từ 18px; không tô đậm giả; dòng thoáng hơn khi giao diện tiếng Hoa ---------- */
@@ -1563,6 +1563,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
       <div class="grp" id="rdgrp">
         <h2>Sơ đồ phòng</h2>
         <p class="rdhint">Kéo các đường trên hình, hoặc gõ số ngay vào ô. Kéo 佛座 và 講台 để dời, kéo ô vuông nhỏ ở góc để đổi kích thước. Đơn vị: cm.</p>
+        <div class="row" style="justify-content:flex-end"><button class="btn" id="bRoomVVK" style="flex:0 0 auto" title="Phòng Võ Văn Kiệt: ngang 600, dài 1020, sân khấu 260, lề trái 35, lề phải 0, lề sau 115 (cm)">Về mặc định VVK</button></div>
         <div id="roomdiag"></div>
       </div>
       <div class="grp">
@@ -1853,7 +1854,7 @@ const I18N={
  'Dữ liệu danh sách':'名單資料','Xoá hết…':'清空…',
  'Danh sách nằm trên Google Sheet. Đăng nhập và đồng bộ ở nút tài khoản.':'名單存放於 Google 試算表。請用帳號按鈕登入與同步。',
  'Chuẩn bị phòng':'場地準備','Xếp người vào ghế':'安排座位','In ấn':'列印','Giấy in':'紙張','Khung trang':'版面框架','Hàng tên':'姓名列',
- 'Chọn tệp font':'選擇字型檔','Bỏ':'取消','Mở hộp thoại in':'開啟列印視窗','Tải PDF':'下載 PDF',
+ 'Chọn tệp font':'選擇字型檔','Bỏ':'取消','Mở hộp thoại in':'開啟列印視窗','Về mặc định VVK':'恢復 VVK 預設','Tải PDF':'下載 PDF',
  'Lưu thành PDF':'存成 PDF','Lần đầu in? Xem cách cài đặt':'第一次列印？看設定方法',
  'Ở mục Máy in, chọn Save as PDF hoặc Microsoft Print to PDF.':'印表機請選 Save as PDF 或 Microsoft Print to PDF。',
  'Tỉ lệ đặt 100%, bỏ chọn Headers and footers.':'縮放設為 100%，取消頁首頁尾。',
@@ -5346,6 +5347,10 @@ Object.keys(S.room).forEach(k=>{
   });
 });
 $('#bPodiumReset').onclick=()=>{ snap(); S.room.podiumX=null; S.room.podiumY=null; renderMap(); if(window.roomDiagUpdate) roomDiagUpdate(); };
+const ROOM_VVK={roomWidth:600,roomLength:1020,stageLength:260,wallMarginLeft:35,wallMarginRight:0,wallMarginBottom:115,
+  altarW:300,altarH:50,podiumW:150,podiumH:100,altarX:null,altarY:null,podiumX:null,podiumY:null};   // phòng Võ Văn Kiệt
+$('#bRoomVVK').onclick=()=>{ snap(); Object.assign(S.room,ROOM_VVK); refreshRoom(); renderMap();
+  toast(S.lang==='zh'?'已恢復 VVK 場地尺寸':'Đã đưa phòng về số đo Võ Văn Kiệt'); };
 $('#bAltarReset').onclick=()=>{ snap(); S.room.altarX=null; S.room.altarY=null; renderMap(); if(window.roomDiagUpdate) roomDiagUpdate(); };
 function refreshRoom(){
   ensureStage();

@@ -5474,10 +5474,14 @@ function regArrowNav(e,body){
     if(isNum(el) && fresh===el){ setTimeout(()=>{ toEnd(el); fresh=null; },0); }   // chỉ lần chạm đầu tiên
   },true));
   document.addEventListener('focusout',e=>{ if(e.target===fresh) fresh=null; });
+  document.addEventListener('compositionend',e=>{ if(isNum(e.target)) setTimeout(()=>e.target.dispatchEvent(new Event('input',{bubbles:true})),0); },true);
   document.addEventListener('input',e=>{            // chạy trước các bộ xử lý của từng ô
     const el=e.target; if(!isNum(el)) return;
+    if(e.isComposing) return;                        // đang gõ bằng bộ gõ tiếng Hoa/Việt: chờ gõ xong mới lọc
     const dec=el.getAttribute('inputmode')==='decimal';
-    let v=el.value.replace(dec?/,/g:/[.,]/g, dec?'.':'');
+    let v=el.value.replace(/[\uFF10-\uFF19]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))   // số toàn khổ ０-９ → 0-9
+                  .replace(/[\uFF0C\u3001]/g,',').replace(/[\uFF0E\u3002]/g,'.');
+    v=v.replace(dec?/,/g:/[.,]/g, dec?'.':'');
     v=v.replace(dec?/[^0-9.\-]/g:/[^0-9\-]/g,'');
     if(dec){ const p=v.indexOf('.'); if(p>=0) v=v.slice(0,p+1)+v.slice(p+1).replace(/\./g,''); }
     if(v!==el.value){ const pos=el.selectionStart-(el.value.length-v.length); el.value=v; try{ el.setSelectionRange(pos,pos); }catch(err){} }

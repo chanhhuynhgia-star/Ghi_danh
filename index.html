@@ -377,6 +377,42 @@ body.role-viewer #regtable .selth *,body.role-viewer #regtable .selcell *{displa
 .chip.nosex{background:#fdecea;color:#b3261e;box-shadow:inset 0 0 0 1px #e8a29b;cursor:help}
 select.nosex{background:#fdecea!important;color:#b3261e!important;box-shadow:inset 0 0 0 1px #e8a29b}
 .mapnote.nosexnote{color:#b3261e;font-weight:600}
+/* ---------- tuỳ chọn in sơ đồ trong hộp thoại in, có hình ví dụ ---------- */
+#pdfbox{max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto}
+#pdfmapopts{background:var(--fill);border-radius:10px;padding:2px 13px 8px;margin:0 0 14px}
+#pdfmapopts .pt{font-size:var(--fs-sm);font-weight:var(--fw-strong);color:var(--sub);padding:9px 0 3px}
+#pdfmapopts .po{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 6px;margin:0 -6px;border-radius:8px;font-size:var(--fs-base)}
+#pdfmapopts .po>label{flex:1;cursor:pointer}
+#pdfmapopts .po.cur{background:var(--panel)}
+#pdfmapopts .po .sub{font-size:var(--fs-xs);color:var(--sub)}
+#pdfmapopts input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:44px;height:26px;border-radius:13px;background:var(--hair);position:relative;cursor:pointer;transition:background .18s;margin:0}
+#pdfmapopts input[type=checkbox]::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--panel);box-shadow:0 1px 3px var(--shade-3);transition:transform .18s}
+#pdfmapopts input[type=checkbox]:checked{background:var(--ok)}
+#pdfmapopts input[type=checkbox]:checked::after{transform:translateX(18px)}
+#pmPrev{margin-top:6px;background:var(--panel);border-radius:8px;padding:8px 10px}
+#pmPrev .cap{font-size:var(--fs-sm);line-height:1.5;color:var(--text-1);margin-bottom:6px}
+#pmPrev .pair{display:flex;gap:10px;justify-content:center}
+#pmPrev figure{margin:0;flex:1;max-width:170px;text-align:center}
+#pmPrev figcaption{font-size:var(--fs-xs);color:var(--sub);margin-top:3px}
+#pmPrev .pg{background:#fff;border:.5px solid var(--hair);border-radius:3px;box-shadow:0 1px 4px var(--shade-3);aspect-ratio:210/297;display:flex;align-items:flex-start;justify-content:center;padding:6%;box-sizing:border-box;overflow:hidden}
+#pmPrev .pg svg{width:100%;height:auto;max-height:100%;display:block}
+#pmPrev .none{font-size:var(--fs-sm);color:var(--sub);padding:12px 0;text-align:center}
+#pdfmapopts .hint{margin:6px 0 0;font-size:var(--fs-xs);color:var(--sub)}
+/* ---------- hướng dẫn ghế theo ngôn ngữ ---------- */
+.grp h2 .hlp{margin-left:6px;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--sub);font-size:12px;font-weight:700;line-height:20px;cursor:pointer;vertical-align:1px}
+.lhlink{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+#lhmask{position:fixed;inset:0;z-index:76;background:var(--scrim);display:none;align-items:center;justify-content:center;padding:16px}
+#lhmask.on{display:flex}
+#lhbox{background:var(--panel);border-radius:16px;padding:22px 24px 18px;width:440px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px var(--shade-3)}
+#lhbox h3{margin:0 0 10px;font-size:var(--fs-lg);font-weight:var(--fw-strong)}
+#lhbox p{margin:0 0 10px;font-size:var(--fs-base);line-height:1.6;color:var(--text-1)}
+#lhbox ol{margin:0 0 12px;padding-left:20px;font-size:var(--fs-base);line-height:1.65;color:var(--text-1)}
+#lhbox ol li{margin-bottom:4px}
+#lhbox b{font-weight:var(--fw-strong)}
+#lhbox .eg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 2px}
+#lhbox .eg i{display:inline-block;width:18px;height:14px;border-radius:3px;border:1px solid var(--hair)}
+#lhbox .note2{background:var(--fill);border-radius:10px;padding:10px 13px;font-size:var(--fs-sm);line-height:1.55}
+#lhbox .btnrow{justify-content:flex-end;margin-top:14px}
 #tourHole{position:fixed;z-index:200;border-radius:10px;box-shadow:0 0 0 9999px rgba(20,16,12,.55);pointer-events:none;transition:all .2s}
 #tourBox{position:fixed;z-index:201;width:min(320px,calc(100vw - 24px));background:#fff;color:#1d1b18;border-radius:12px;
   padding:14px 16px 12px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:15px;line-height:1.45}
@@ -1038,16 +1074,8 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
         </div>
       </div>
       <div class="grp">
-        <h2>Ghế theo ngôn ngữ</h2>
+        <h2>Ghế theo ngôn ngữ <button class="hlp" id="bLangHelp" type="button" title="Cách dùng">?</button></h2>
         <div class="card" id="langpanel"></div>
-      </div>
-      </div>
-      <div class="blk"><h3>In ấn</h3>
-      <div class="grp">
-        <h2>Khi in sơ đồ</h2>
-        <div class="row"><label>In 佛座 và 講台</label><input type="checkbox" id="printStage" checked></div>
-        <div class="row" id="rowStageCompact"><label><span>Thu gọn sân khấu</span><br><span class="sub">Tắt: in đúng vị trí đã chỉnh</span></label><input type="checkbox" id="printStageCompact"></div>
-        <div class="row"><label>In khung viền phòng</label><input type="checkbox" id="printRoom" checked></div>
       </div>
       </div>
     </section>
@@ -1357,8 +1385,17 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
   </div>
 </div></div>
 
+<div id="lhmask"><div id="lhbox"></div></div>
 <div id="pdfmask"><div id="pdfbox">
   <h3>Lưu thành PDF</h3>
+  <div id="pdfmapopts">
+    <div class="pt">Tuỳ chọn khi in sơ đồ</div>
+    <div class="row po" data-k="stage"><label>In 佛座 và 講台</label><input type="checkbox" id="printStage" checked></div>
+    <div class="row po" data-k="compact" id="rowStageCompact"><label><span>Thu gọn sân khấu</span><br><span class="sub">Tắt: in đúng vị trí đã chỉnh</span></label><input type="checkbox" id="printStageCompact"></div>
+    <div class="row po" data-k="room"><label>In khung viền phòng</label><input type="checkbox" id="printRoom" checked></div>
+    <div id="pmPrev"><div class="cap"></div><div class="pair"></div></div>
+    <p class="hint">Rê chuột hoặc chạm vào tên một tuỳ chọn để xem hình ví dụ bật và tắt.</p>
+  </div>
   <ol>
     <li>Ở mục Máy in, chọn Save as PDF hoặc Microsoft Print to PDF.</li>
     <li id="pdfsizeline">Khổ giấy để <b id="pdfsize"></b></li>
@@ -1615,11 +1652,14 @@ function renderLangPanel(){                       // bảng điều khiển: dan
   const bs=document.createElement('button'); bs.className='btn lsel'+(mapSelMode?' on':'');
   bs.innerHTML = mapSelMode ? '<span class="ic">✓</span>'+(zh?'完成選取':'Xong, tắt chọn ghế')
                            : '<span class="ic">⬚</span>'+(zh?'選取座位來指定語言':'Chọn ghế để gán ngôn ngữ')+'<span class="chev">›</span>';
-  bs.onclick=()=>{ mapSelMode=!mapSelMode; mapSel.clear(); pickedId=null; renderMap(); };
+  bs.onclick=()=>{ mapSelMode=!mapSelMode; mapSel.clear(); pickedId=null; renderMap(); if(mapSelMode&&window.LANGHELP) LANGHELP(true); };
   const note=document.createElement('p'); note.className='note';
   note.textContent = zh
     ? '在座位圖上點選或框選座位，再按語言名稱。'
     : 'Chạm hoặc kéo chọn ghế trên sơ đồ, rồi bấm tên ngôn ngữ.';
+  const hl=document.createElement('button'); hl.type='button'; hl.className='lhlink';
+  hl.textContent = zh?'查看使用說明 ›':'Xem cách dùng ›'; hl.onclick=()=>window.LANGHELP&&LANGHELP();
+  note.appendChild(document.createTextNode(' ')); note.appendChild(hl);
   foot.append(bs,note); box.appendChild(foot);
 }
 function hasSeatLang(){ return ['m','f'].some(sx=>Object.values(seatLangOf(sx)).some(v=>langKey(v))); }
@@ -2905,7 +2945,7 @@ $('#nhMan').onclick=()=>{S.autoNameH=false;$('#nhMan').classList.add('on');$('#n
 $('#nameH').addEventListener('input',()=>{S.nameH=+$('#nameH').value||3.6;render();});
 ['fills','showEmpty','balance','printStage','printStageCompact','printRoom'].forEach(k=>{
   const el=$('#'+k); if(!el) return; el.checked=S[k];
-  el.addEventListener('change',()=>{S[k]=el.checked; if(k==='printStage'){ const r=$('#rowStageCompact'); if(r) r.style.display=S.printStage?'':'none'; } render();});
+  el.addEventListener('change',()=>{S[k]=el.checked; if(k==='printStage'){ const r=$('#rowStageCompact'); if(r) r.style.display=S.printStage?'':'none'; } render(); if(window.PMPREV&&$('#pdfmask').classList.contains('on')) PMPREV();});
 });
 function showPane(id){
   document.querySelectorAll('#tabs button').forEach(x=>{ x.classList.toggle('on',x.dataset.p===id); x.setAttribute('aria-selected',x.dataset.p===id); });
@@ -3248,6 +3288,8 @@ const pdfmask=$('#pdfmask');
 function openPdf(){
   $('#printGuides').checked=S.printGuides;
   $('#pdfguides').style.display = S.view==='print' ? 'flex' : 'none';
+  $('#pdfmapopts').style.display = S.view==='map' ? 'block' : 'none';
+  if(S.view==='map' && window.PMPREV) PMPREV(null);
   $('#pdfsizeline').innerHTML =
     (S.lang==='zh'?'紙張尺寸請選 ':'Khổ giấy để ')+'<b id="pdfsize"></b>';
   if(S.view==='klu'&&S.kl){ $('#pdfsize').textContent = `${S.kl.pw} × ${S.kl.ph} mm`; }
@@ -4030,8 +4072,8 @@ function renderReg(){
       ? `合計 ${S.people.length} · 乾 ${nm} · 坤 ${nf} · 已掛號 ${seated}`
       : `Tổng ${S.people.length} · Nam ${nm} · Nữ ${nf} · đã có số ${seated}`;
     empty.textContent = S.people.length===0
-      ? (zh?'名單是空的，請在左側貼上資料後按「匯入名單」。'
-          :'Danh sách đang trống. Dán dữ liệu vào ô bên trái rồi bấm "Nạp vào danh sách".')
+      ? (zh?'名單是空的，請在左側貼上資料後按「加入名單」。'
+          :'Danh sách đang trống. Dán dữ liệu vào ô bên trái rồi bấm "Nạp thêm".')
       : (shown===0 ? (zh?'沒有符合條件的資料。':'Không có dòng nào khớp bộ lọc.') : '');
   }
   fillDl(); buildQuick(); fillRows();
@@ -4432,7 +4474,7 @@ function renderMap(){
   const bSel=document.createElement('button'); bSel.className='btn tg'+(mapSelMode?' on':'');
   bSel.textContent = zh?'選取座位':'Chọn ghế'; bSel.style.marginLeft='10px';
   bSel.title = zh?'選取座位後指定翻譯語言':'Chọn ghế rồi gán ngôn ngữ phiên dịch';
-  bSel.onclick=()=>{ mapSelMode=!mapSelMode; mapSel.clear(); pickedId=null; renderMap(); };
+  bSel.onclick=()=>{ mapSelMode=!mapSelMode; mapSel.clear(); pickedId=null; renderMap(); if(mapSelMode&&window.LANGHELP) LANGHELP(true); };
   document.body.classList.toggle('selmode',mapSelMode);
   const tip=document.createElement('span'); tip.className='mapnote'; tip.style.marginLeft='6px';
   const touchUI = window.matchMedia && matchMedia('(any-pointer:coarse)').matches;
@@ -5227,11 +5269,151 @@ renderReg(); setView(S.view); render(); renderMap(); fit();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>render());
 restoreFonts();                                  // font đã nạp lần trước, lấy lại từ máy
 
+/* ---------- hình ví dụ cho tuỳ chọn in sơ đồ: dựng từ chính sơ đồ đang có ---------- */
+(()=>{
+  const NS='http://www.w3.org/2000/svg';
+  function build(o){                                // giống cách in thật, nhưng với tuỳ chọn o
+    const svg=$('#seatsvg'); if(!svg) return null;
+    const c=svg.cloneNode(true); c.removeAttribute('id');
+    c.querySelectorAll('.grey').forEach(e=>e.remove());
+    c.querySelectorAll('.seat.off,.seat.sel').forEach(e=>e.classList.remove('off','sel'));
+    c.querySelectorAll('.glines,.stagehandles,.roomframe').forEach(e=>e.remove());
+    const G=JSON.parse(svg.dataset.geo||'{}'); if(!G.w) return null;
+    const pad=12, W=G.w, roomL=+S.room.roomLength||G.seatBot;
+    let top, bottom, shift=0;
+    const sg=c.querySelector('.stagegrp'); if(sg) sg.style.display='';
+    if(o.stage){
+      top=0;
+      if(o.compact){ const band=Math.max(80,G.stage*0.3); shift=G.stage-band;
+        if(sg) sg.innerHTML=stageSVG(W,band,true);
+        const ar=c.querySelector('.seatarea'); if(ar) ar.setAttribute('transform',`translate(0, ${-shift})`); }
+      else if(sg) sg.innerHTML=stageSVG(W,G.stage,false);
+    } else { if(sg) sg.remove(); top=G.startY-(o.room?50:30); }
+    bottom=G.seatBot-shift;
+    if(o.room){
+      const fTop=o.stage?0:top, fBot=Math.max(bottom,roomL-shift);
+      const fr=document.createElementNS(NS,'rect');
+      fr.setAttribute('x',0); fr.setAttribute('y',fTop); fr.setAttribute('width',W); fr.setAttribute('height',fBot-fTop);
+      fr.setAttribute('fill','none'); fr.setAttribute('stroke','#111'); fr.setAttribute('stroke-width','2.5');
+      c.insertBefore(fr,c.firstChild); bottom=fBot;
+    }
+    c.setAttribute('viewBox',[-pad,top-pad,W+2*pad,bottom-top+2*pad].join(' '));
+    c.removeAttribute('width'); c.removeAttribute('height'); c.removeAttribute('style');
+    c.setAttribute('preserveAspectRatio','xMidYMin meet');
+    return c;
+  }
+  const cur=()=>({stage:!!S.printStage, compact:!!S.printStageCompact, room:S.printRoom!==false});
+  const INFO={
+    stage:  {vi:['In 佛座 (bàn Phật) và 講台 (bàn giảng) ở đầu tờ sơ đồ. Tắt thì chỉ in phần ghế ngồi.','Có bàn Phật, bàn giảng','Chỉ in ghế'],
+             zh:['在座位圖上方印出佛座與講台。關閉則只印座位。','印佛座、講台','只印座位']},
+    compact:{vi:['Thu hẹp khoảng sân khấu để ghế và tên in to hơn. Tắt thì sân khấu giữ đúng kích thước và vị trí đã chỉnh trên sơ đồ.','Thu gọn: ghế to hơn','Giữ đúng vị trí'],
+             zh:['縮小講台區，讓座位和姓名印得更大。關閉則照座位圖上調整好的位置印。','精簡：座位較大','照原位置']},
+    room:   {vi:['In đường viền bao quanh phòng học. Tắt thì không có khung.','Có khung phòng','Không khung'],
+             zh:['印出教室外框。關閉則不印外框。','有外框','無外框']}
+  };
+  let pinned=null;
+  function fig(o,label){
+    const f=document.createElement('figure');
+    const pg=document.createElement('div'); pg.className='pg';
+    const g=build(o); if(g) pg.appendChild(g);
+    const fc=document.createElement('figcaption'); fc.textContent=label;
+    f.append(pg,fc); return f;
+  }
+  function show(key){
+    if(key===undefined) key=pinned;
+    const box=$('#pmPrev'); if(!box) return;
+    const cap=box.querySelector('.cap'), pair=box.querySelector('.pair');
+    const zh=S.lang==='zh'; pair.innerHTML='';
+    document.querySelectorAll('#pdfmapopts .po').forEach(r=>r.classList.toggle('cur',r.dataset.k===key));
+    if(!$('#seatsvg')){ cap.textContent=''; pair.innerHTML='<div class="none">'+(zh?'請先開啟座位圖。':'Mở màn hình Sơ đồ để xem hình.')+'</div>'; return; }
+    const o=cur();
+    if(!key){
+      cap.textContent = zh?'目前設定印出來的樣子：':'Bản in với các tuỳ chọn đang chọn:';
+      pair.appendChild(fig(o, zh?'目前設定':'Đang chọn')); return;
+    }
+    const t=INFO[key][zh?'zh':'vi']; cap.textContent=t[0];
+    const on=Object.assign({},o), off=Object.assign({},o);
+    if(key==='compact'){ on.stage=off.stage=true; }
+    on[key]=true; off[key]=false;
+    pair.append(fig(on,(zh?'開：':'Bật: ')+t[1]), fig(off,(zh?'關：':'Tắt: ')+t[2]));
+  }
+  window.PMPREV=k=>{ if(k===null) pinned=null; show(k===null?null:undefined); };
+  document.querySelectorAll('#pdfmapopts .po').forEach(r=>{
+    const k=r.dataset.k;
+    r.addEventListener('mouseenter',()=>show(k));
+    r.addEventListener('focusin',()=>show(k));
+    const lb=r.querySelector('label');
+    if(lb) lb.addEventListener('click',e=>{ e.preventDefault(); pinned=(pinned===k?null:k); show(pinned); });
+  });
+  const box=$('#pdfmapopts');
+  if(box) box.addEventListener('mouseleave',()=>show(pinned));
+})();
+
+/* ---------- hướng dẫn xếp ghế theo ngôn ngữ ---------- */
+(()=>{
+  const KEY='ui.langHelpDone';
+  function html(){
+    const zh=S.lang==='zh';
+    const cols=(typeof LANG_COLORS!=='undefined'?LANG_COLORS:['#e8912d','#2a9d8f']).slice(0,3)
+      .map(c=>`<i style="background:${c}"></i>`).join('');
+    return zh ? `
+      <h3>依語言安排座位</h3>
+      <p>班上有人需要翻譯時使用：為每種語言保留一區座位，讓聽同一種語言的人坐在一起，靠近翻譯人員。</p>
+      <ol>
+        <li>按 <b>「選取座位來指定語言」</b>（或座位圖上方的 <b>「選取座位」</b>）。</li>
+        <li>在座位圖上點選座位、拖曳框選一整區，或點排號選整排。</li>
+        <li>在座位圖上方的列中按語言名稱，例如 English。還沒有語言就按 <b>「＋ 新語言」</b>。座位會換成該語言的顏色：<span class="eg">${cols}</span></li>
+        <li>按 <b>「完成選取」</b>。</li>
+      </ol>
+      <div class="note2">接著在報名畫面填寫每個人的 <b>翻譯</b> 欄。按 <b>自動排座</b> 時，需要某語言翻譯的人會先排進該語言的座位。若有人坐錯語言座位，系統會提醒。</div>
+      <div class="btnrow"><button class="btn primary" id="lhOk">知道了</button></div>`
+    : `
+      <h3>Xếp ghế theo ngôn ngữ</h3>
+      <p>Dùng khi lớp có người cần phiên dịch: giữ riêng một nhóm ghế cho mỗi ngôn ngữ, để những người nghe cùng một thứ tiếng ngồi gần nhau và gần người phiên dịch.</p>
+      <ol>
+        <li>Bấm <b>"Chọn ghế để gán ngôn ngữ"</b> (hoặc nút <b>"Chọn ghế"</b> phía trên sơ đồ).</li>
+        <li>Trên sơ đồ, chạm từng ghế, kéo khung để chọn cả vùng, hoặc chạm số hàng để chọn cả hàng.</li>
+        <li>Trên thanh phía trên sơ đồ, bấm tên ngôn ngữ, ví dụ English. Chưa có thì bấm <b>"+ Ngôn ngữ mới"</b>. Ghế đã gán sẽ đổi sang màu của ngôn ngữ đó: <span class="eg">${cols}</span></li>
+        <li>Bấm <b>"Xong, tắt chọn ghế"</b>.</li>
+      </ol>
+      <div class="note2">Sau đó, ở màn hình Ghi danh, điền cột <b>Phiên dịch</b> cho từng người. Khi bấm <b>Xếp tự động</b>, ai cần dịch tiếng nào sẽ được xếp vào ghế của tiếng đó trước. Nếu ai bị xếp nhầm sang ghế của tiếng khác, app sẽ nhắc.</div>
+      <div class="btnrow"><button class="btn primary" id="lhOk">Đã hiểu</button></div>`;
+  }
+  const mask=$('#lhmask');
+  function open(){
+    if(!mask) return;
+    $('#lhbox').innerHTML=html(); mask.classList.add('on');
+    $('#lhOk').onclick=close;
+  }
+  function close(){ mask.classList.remove('on'); try{ localStorage.setItem(KEY,'1'); }catch(e){} }
+  if(mask) mask.onclick=e=>{ if(e.target===mask) close(); };
+  window.LANGHELP=firstOnly=>{
+    if(firstOnly){ let seen=null; try{ seen=localStorage.getItem(KEY); }catch(e){} if(seen) return; }
+    open();
+  };
+  const b=$('#bLangHelp'); if(b) b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(); };
+})();
+
 /* ---------- hướng dẫn lần đầu: 3 bong bóng, xem xong không hiện lại (nút ? để xem lại) ---------- */
 (()=>{
-  const KEY='ui.tourDone';
+  const KEYS={map:'ui.tourDone',reg:'ui.tourRegDone'}; let tname='map';
+  const REG=zh=>[
+      {sel:'#regdata', t:zh?'1. 貼上名單':'1. Dán danh sách',
+       d:zh?'在 Excel 或 Google Sheet 選取整個表格（含標題列，例如 姓名、性別、翻譯），按 Ctrl+C，再貼到這個框裡。'
+           :'Mở Excel hoặc Google Sheet, chọn cả bảng kể cả dòng tiêu đề (ví dụ Họ tên, Giới tính, Phiên dịch), bấm Ctrl+C rồi dán vào ô này.'},
+      {sel:'#bRegImport', t:zh?'2. 按「加入名單」':'2. Bấm Nạp thêm',
+       d:zh?'「加入名單」會把剛貼上的人加到名單最後。「全部取代」會刪掉舊名單，換成新名單。'
+           :'Nạp thêm sẽ thêm những người vừa dán vào cuối danh sách. Thay toàn bộ sẽ xoá danh sách cũ và thay bằng danh sách mới.'},
+      {sel:'#regview', t:zh?'3. 檢查並填座位號':'3. Kiểm tra và cho số ghế',
+       d:zh?'名單會顯示在這裡。先看性別欄：紅色「未明」的人要再問一次。學員到了，就在「座位」欄輸入座位號。'
+           :'Danh sách hiện ở đây. Xem lại cột Giới tính: ô đỏ "Chưa rõ" là người cần hỏi lại. Khi học viên đến, gõ số ghế vào cột Số ghế của người đó.'},
+      {sel:'#viewseg button[data-view="map"]', t:zh?'4. 或在座位圖拖曳':'4. Hoặc kéo thả ở Sơ đồ',
+       d:zh?'想更直觀地排座，可打開「座位圖」，把姓名拖到座位上。'
+           :'Muốn xếp chỗ trực quan hơn, mở màn hình Sơ đồ rồi kéo tên thả vào ghế.'}
+  ];
   const steps=()=>{
     const zh=S.lang==='zh';
+    if(tname==='reg') return REG(zh);
     return [
       {sel:'#maplist', t:zh?'1. 學員名單':'1. Danh sách học viên',
        d:zh?'這裡是學員名單，藍色是乾道，粉色是坤道。名單空白時，請在左下角「登入」載入，或到「報名」貼上名單。'
@@ -5245,7 +5427,7 @@ restoreFonts();                                  // font đã nạp lần trư�
     ];
   };
   let i=0, hole=null, box=null;
-  function end(){ try{ localStorage.setItem(KEY,'1'); }catch(e){}
+  function end(){ try{ localStorage.setItem(KEYS[tname],'1'); }catch(e){}
     if(hole) hole.remove(); if(box) box.remove(); hole=box=null;
     window.removeEventListener('resize',place); }
   function place(){
@@ -5284,10 +5466,12 @@ restoreFonts();                                  // font đã nạp lần trư�
     box.append(h,p,tb);
     requestAnimationFrame(place);
   }
-  function start(){
+  function start(name){
     if(box) return;
-    if(S.view!=='map') setView('map');
-    if(document.body.classList.contains('mlmin')&&typeof setMapListMin==='function') setMapListMin(false,true);
+    tname=(name==='reg')?'reg':'map';
+    if(S.view!==tname) setView(tname);
+    if(matchMedia('(max-width:760px)').matches&&typeof setPanel==='function') setPanel(tname!=='reg',false);
+    if(tname==='map'&&document.body.classList.contains('mlmin')&&typeof setMapListMin==='function') setMapListMin(false,true);
     i=0;
     hole=document.createElement('div'); hole.id='tourHole';
     box=document.createElement('div'); box.id='tourBox';
@@ -5296,9 +5480,12 @@ restoreFonts();                                  // font đã nạp lần trư�
     window.addEventListener('resize',place);
     show();
   }
-  const bt=$('#bTour'); if(bt) bt.onclick=start;
-  let seen=false; try{ seen=!!localStorage.getItem(KEY); }catch(e){}
-  if(!seen) setTimeout(start,700);
+  const seen=n=>{ try{ return !!localStorage.getItem(KEYS[n]); }catch(e){ return true; } };
+  const bt=$('#bTour'); if(bt) bt.onclick=()=>start(S.view==='reg'?'reg':'map');
+  // lần đầu vào Ghi danh hay Sơ đồ thì tự hiện hướng dẫn của màn hình đó
+  const firstVisit=()=>{ const v=S.view; if(box||!(v in KEYS)||seen(v)) return; start(v); };
+  new MutationObserver(()=>setTimeout(firstVisit,400)).observe(document.body,{attributes:true,attributeFilter:['class']});
+  setTimeout(firstVisit,700);
 })();
 </script>
 

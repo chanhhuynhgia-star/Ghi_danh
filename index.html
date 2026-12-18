@@ -597,6 +597,17 @@ body.fills .cell.stat{background:var(--c-stat);color:var(--on-dark)}
 #pdfguides input[type=checkbox]:checked{background:var(--ok)}
 #pdfguides input[type=checkbox]:checked::after{transform:translateX(18px)}
 #pdfbox .btnrow{justify-content:flex-end}
+/* hộp thoại dài: nút ở cuối luôn thấy, phần trên tự cuộn */
+#pdfbox,#statbox{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto}
+#pdfbox .btnrow,#statbox .btnrow{position:sticky;bottom:0;z-index:3;background:var(--panel);margin:14px -24px -18px;padding:12px 24px 18px;border-top:1px solid var(--hair)}
+#pdfhow{background:var(--fill);border-radius:10px;padding:0 13px;margin:0 0 14px}
+#pdfhow summary{cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 0;font-weight:var(--fw-strong);color:var(--accent);list-style:none}
+#pdfhow summary::-webkit-details-marker{display:none}
+#pdfhow summary::after{content:'›';margin-left:auto;transition:transform .15s}
+#pdfhow[open] summary::after{transform:rotate(90deg)}
+#pdfhow .howl{list-style:none;margin:0;padding:0 0 10px;display:flex;flex-direction:column;gap:8px}
+#pdfhow .howl li{display:flex;gap:9px;align-items:flex-start;line-height:1.45;font-size:var(--fs-sm)}
+#pdfhow .ic{flex:0 0 22px;text-align:center}
 
 
 
@@ -1425,12 +1436,14 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
     <div id="pmPrev"><div class="cap"></div><div class="pair"></div></div>
     <p class="hint">Rê chuột hoặc chạm vào tên một tuỳ chọn để xem hình ví dụ bật và tắt.</p>
   </div>
-  <ol>
-    <li>Ở mục Máy in, chọn Save as PDF hoặc Microsoft Print to PDF.</li>
-    <li id="pdfsizeline">Khổ giấy để <b id="pdfsize"></b></li>
-    <li>Tỉ lệ đặt 100%, bỏ chọn Headers and footers.</li>
-    <li>Đừng bật tuỳ chọn in dưới dạng hình ảnh, để chữ giữ nguyên dạng vector.</li>
-  </ol>
+  <details id="pdfhow"><summary><span class="ic">🖨️</span><span class="tx">Lần đầu in? Xem cách cài đặt</span></summary>
+  <ul class="howl">
+    <li><span class="ic">🖨️</span><span class="tx">Ở mục Máy in, chọn Save as PDF hoặc Microsoft Print to PDF.</span></li>
+    <li><span class="ic">📐</span><span id="pdfsizeline">Khổ giấy để <b id="pdfsize"></b></span></li>
+    <li><span class="ic">💯</span><span class="tx">Tỉ lệ đặt 100%, bỏ chọn Headers and footers.</span></li>
+    <li><span class="ic">🚫</span><span class="tx">Đừng bật tuỳ chọn in dưới dạng hình ảnh, để chữ giữ nguyên dạng vector.</span></li>
+  </ul>
+  </details>
   <label id="pdfguides"><input type="checkbox" id="printGuides"><span>In kèm đường dựng hình</span></label>
   <div class="btnrow">
     <button class="btn" id="pdfCancel">Bỏ</button>
@@ -1796,7 +1809,7 @@ const I18N={
  'Danh sách nằm trên Google Sheet. Đăng nhập và đồng bộ ở nút tài khoản.':'名單存放於 Google 試算表。請用帳號按鈕登入與同步。',
  'Chuẩn bị phòng':'場地準備','Xếp người vào ghế':'安排座位','In ấn':'列印','Giấy in':'紙張','Khung trang':'版面框架','Hàng tên':'姓名列',
  'Chọn tệp font':'選擇字型檔','Bỏ':'取消','Mở hộp thoại in':'開啟列印視窗',
- 'Lưu thành PDF':'存成 PDF',
+ 'Lưu thành PDF':'存成 PDF','Lần đầu in? Xem cách cài đặt':'第一次列印？看設定方法',
  'Ở mục Máy in, chọn Save as PDF hoặc Microsoft Print to PDF.':'印表機請選 Save as PDF 或 Microsoft Print to PDF。',
  'Tỉ lệ đặt 100%, bỏ chọn Headers and footers.':'縮放設為 100%，取消頁首頁尾。',
  'Đừng bật tuỳ chọn in dưới dạng hình ảnh, để chữ giữ nguyên dạng vector.':'請勿選擇以圖片列印，字才會保持向量。',
@@ -1857,7 +1870,7 @@ const I18N={
 };
 function L(t){ return (S.lang==='zh' && I18N[t]) ? I18N[t] : t; }
 const TRANS_SEL='.papernote,#tabs button,.grp>h2,.blk>h3,#bSet .lb,.row>label,.row>label>span,.pane .btn,.unit,.seg button,#toolbar .btn,'+
-  '#pdfbox h3,#pdfbox li,#pdfbox .btn,#pdfguides span,#paper option,#sheetSize option,dl.keys dt,dl.keys dd,.note,'+
+  '#pdfbox h3,#pdfbox li .tx,#pdfhow summary .tx,#pdfbox .btn,#pdfguides span,#paper option,#sheetSize option,dl.keys dt,dl.keys dd,.note,'+
   '#klPreset option,#klTitleAlign option,#klCellStyle option,#klInk option,#klTextColor option,#klAlignH option,#klAlignV option,'+
   '#setbox .btn,#sethead h3';
 function applyLang(){

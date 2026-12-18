@@ -432,6 +432,9 @@ input.nosex::placeholder{color:#b3261e;font-weight:700}
 #hcbar button.del{color:#b3261e}
 #hcbar button:disabled{opacity:.4;cursor:default}
 @media print{#hcbar{display:none!important}}
+#previewbar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:300;background:#d98b1c;color:#fff;
+  font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none;max-width:calc(100vw - 24px);text-align:center}
+@media print{#previewbar{display:none!important}}
 #tourHole{position:fixed;z-index:200;border-radius:10px;box-shadow:0 0 0 9999px rgba(20,16,12,.55);pointer-events:none;transition:all .2s}
 #tourBox{position:fixed;z-index:201;width:min(320px,calc(100vw - 24px));background:#fff;color:#1d1b18;border-radius:12px;
   padding:14px 16px 12px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:15px;line-height:1.45}
@@ -926,9 +929,9 @@ body.v-klu #klutools{display:flex;align-items:center;gap:7px;margin-left:10px}
 body.v-klu #toolbar #bStats{display:none}
 #bFit,#klFit{--ic:var(--ic-fit)}
 #bFile{--ic:var(--ic-file)}
-#settabs button,#bFont,#bPodiumReset,#setClose{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#settabs button,#bFont,#bPodiumReset,#bAltarReset,#setClose{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #setpanes .grp>h2{display:flex;align-items:center;gap:6px}
-#settabs button::before,#setpanes .grp>h2::before,#bFont::before,#bPodiumReset::before,#setClose::before{
+#settabs button::before,#setpanes .grp>h2::before,#bFont::before,#bPodiumReset::before,#bAltarReset::before,#setClose::before{
   content:'';flex:0 0 auto;width:15px;height:15px;background-color:currentColor;
   -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 #setpanes .grp>h2::before{width:14px;height:14px}
@@ -940,7 +943,7 @@ body.v-klu #toolbar #bStats{display:none}
 #settabs button[data-sp=s-room],#s-room>.grp:nth-of-type(1)>h2{--ic:var(--ic-room)}
 #s-room>.grp:nth-of-type(2)>h2{--ic:var(--ic-stage)}
 #s-room>.grp:nth-of-type(3)>h2{--ic:var(--ic-seats)}
-#bPodiumReset{--ic:var(--ic-reset)}
+#bPodiumReset,#bAltarReset{--ic:var(--ic-reset)}
 #setClose{--ic:var(--ic-close)}
 
 /* ---------- chữ Hán: 顏楷 chỉ từ 18px; không tô đậm giả; dòng thoáng hơn khi giao diện tiếng Hoa ---------- */
@@ -1546,7 +1549,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
     <section class="spane" id="s-room">
       <div class="grp" id="rdgrp">
         <h2>Sơ đồ phòng</h2>
-        <p class="rdhint">Kéo các đường trên hình, hoặc gõ số ngay vào ô. Đơn vị: cm.</p>
+        <p class="rdhint">Kéo các đường trên hình, hoặc gõ số ngay vào ô. Kéo 佛座 và 講台 để dời, kéo ô vuông nhỏ ở góc để đổi kích thước. Đơn vị: cm.</p>
         <div id="roomdiag"></div>
       </div>
       <div class="grp">
@@ -1564,6 +1567,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
         <div class="row"><label>佛座 · chiều dọc</label><input type="text" inputmode="numeric" data-num autocomplete="off" id="altarH" min="10" max="1000" step="10"><span class="unit">cm</span></div>
         <div class="row"><label>講台 · chiều ngang</label><input type="text" inputmode="numeric" data-num autocomplete="off" id="podiumW" min="10" max="3000" step="10"><span class="unit">cm</span></div>
         <div class="row"><label>講台 · chiều dọc</label><input type="text" inputmode="numeric" data-num autocomplete="off" id="podiumH" min="10" max="1000" step="10"><span class="unit">cm</span></div>
+        <div class="row"><label>佛座 · vị trí</label><button class="btn" id="bAltarReset" style="flex:0 0 auto">Về mặc định</button></div>
         <div class="row"><label>講台 · vị trí</label><button class="btn" id="bPodiumReset" style="flex:0 0 auto">Về mặc định</button></div>
       </div>
       <div class="grp">
@@ -1806,7 +1810,7 @@ const I18N={
  'Xếp tự động':'自動排位','Bỏ hết số ghế':'清除座號',
  'Số ghế':'座位數','Ghế nam':'乾位','Ghế nữ':'坤位','Lấy theo danh sách ghi danh':'依名單設定','Áp dụng':'套用',
  'Kích thước phòng':'場地尺寸','Nhập tay':'手動設定','Nam · số cột':'乾 · 欄數','Nam · số hàng':'乾 · 排數','Nữ · số cột':'坤 · 欄數','Nữ · số hàng':'坤 · 排數','Lề tường phải':'右牆留白','Lề tường sau':'後牆留白','hàng':'排','Đường chỉnh':'調整線','Chiều ngang phòng':'場地寬','Chiều dài phòng':'場地長',
- 'Chiều dài sân khấu':'舞台長','Sơ đồ phòng':'場地圖','Kéo các đường trên hình, hoặc gõ số ngay vào ô. Đơn vị: cm.':'拖曳圖上的線，或直接在框內輸入數字。單位：公分。','講台 · vị trí':'講台 · 位置','Về mặc định':'恢復預設','佛座 · chiều ngang':'佛座 · 寬','佛座 · chiều dọc':'佛座 · 深','講台 · chiều ngang':'講台 · 寬','講台 · chiều dọc':'講台 · 深','Lề tường trái':'左牆留白',
+ 'Chiều dài sân khấu':'舞台長','Sơ đồ phòng':'場地圖','Kéo các đường trên hình, hoặc gõ số ngay vào ô. Kéo 佛座 và 講台 để dời, kéo ô vuông nhỏ ở góc để đổi kích thước. Đơn vị: cm.':'拖曳圖上的線，或直接在框內輸入數字。拖曳佛座和講台可移動位置，拖曳角落小方塊可調整大小。單位：公分。','講台 · vị trí':'講台 · 位置','Về mặc định':'恢復預設','佛座 · chiều ngang':'佛座 · 寬','佛座 · chiều dọc':'佛座 · 深','講台 · chiều ngang':'講台 · 寬','講台 · chiều dọc':'講台 · 深','Lề tường trái':'左牆留白',
  'Ghế và lối đi':'座椅與走道','Ngang ghế':'椅寬','Sâu ghế':'椅深',
  'Cách ngang':'橫向間距','Cách dọc':'縱向間距','Lối đi giữa':'中央走道','Lối đi phụ':'次走道',
  'Số ghế rồi mới chia lối phụ':'幾張後設次走道','cm':'公分','ghế':'位',
@@ -4329,7 +4333,9 @@ function stageGeom(W, H, small){               // vị trí 佛座 và 講台, l
   let ah=R.altarH*k, ph=R.podiumH*k;
   if(small){ ah=Math.max(ah,24); ph=Math.max(ph,24); }
   const A={w:Math.min(W-2*m, R.altarW), h:Math.min(ah, Math.max(10,H-2*m))};
-  A.x=(W-A.w)/2; A.y=m;
+  A.x = R.altarX==null ? (W-A.w)/2 : R.altarX;   // 佛座: mặc định giữa, kéo được trong Cài đặt › Phòng
+  A.y = R.altarY==null ? m : R.altarY*k;
+  A.x=clamp(A.x, m, Math.max(m,W-m-A.w)); A.y=clamp(A.y, m, Math.max(m,H-m-A.h));
   const P={w:Math.min(W-2*m, R.podiumW), h:Math.min(ph, Math.max(10,H-2*m))};
   const auto = R.podiumX==null || R.podiumY==null;
   P.x = auto ? m : R.podiumX;
@@ -5263,7 +5269,8 @@ Object.keys(S.room).forEach(k=>{
       toast(S.lang==='zh'?`舞台長已加大為 ${need} 公分。`:`Đã nới chiều dài sân khấu lên ${need} cm cho vừa hai ô.`); }
   });
 });
-$('#bPodiumReset').onclick=()=>{ snap(); S.room.podiumX=null; S.room.podiumY=null; renderMap(); };
+$('#bPodiumReset').onclick=()=>{ snap(); S.room.podiumX=null; S.room.podiumY=null; renderMap(); if(window.roomDiagUpdate) roomDiagUpdate(); };
+$('#bAltarReset').onclick=()=>{ snap(); S.room.altarX=null; S.room.altarY=null; renderMap(); if(window.roomDiagUpdate) roomDiagUpdate(); };
 function refreshRoom(){
   ensureStage();
   if($('#seatM')) $('#seatM').value=S.seats.m;
@@ -5282,7 +5289,7 @@ function refreshRoom(){
   svg.innerHTML='<rect class="rdroom" fill="#fff" stroke="#1b2c3c" stroke-width="2"/>'+
     '<rect class="rdstage" fill="#fbf4dd"/><g class="rdalt"></g>'+
     '<rect class="rdseat" fill="#eef4fc" stroke="#9fb8d8" stroke-dasharray="5,4"/>'+
-    '<text class="rdseatt" text-anchor="middle" font-size="12" fill="#7b8fa6"></text><g class="rdh"></g>';
+    '<text class="rdseatt" text-anchor="middle" font-size="12" fill="#7b8fa6"></text><g class="rdh"></g><g class="rdst"></g>';
   const q=c=>svg.querySelector(c), at=(el,o)=>{ Object.entries(o).forEach(([a,v])=>el.setAttribute(a,v)); return el; };
   // key, chữ Việt, chữ Hoa, màu, trục, chiều
   const DEF=[['roomWidth','Ngang phòng','場地寬','#1b2c3c','x',1],
@@ -5343,6 +5350,48 @@ function refreshRoom(){
     if(drag&&H[drag.k]) H[drag.k].classList.remove('on');
     drag=null; dragTip(null); refreshRoom(); renderMap(); update();
   }
+  // 佛座 và 講台: kéo thân để dời, kéo góc dưới phải để đổi kích thước
+  let sd=null;
+  const SNAME={A:['佛座','佛座'],P:['講台','講台']};
+  function sdTip(ev){
+    const R=S.room, o=sd.o, w=o==='A'?R.altarW:R.podiumW, h=o==='A'?R.altarH:R.podiumH;
+    const g=stageGeom(+R.roomWidth||600,+R.stageLength||0,false)[o];
+    const t=zh()?`${SNAME[o][1]}：寬 ${w} × 深 ${h} cm`:`${SNAME[o][0]}: ngang ${w} × dọc ${h} cm`;
+    const sub=zh()?`距左牆 ${Math.round(g.x)} cm · 距前牆 ${Math.round(g.y)} cm`:`Cách tường trái ${Math.round(g.x)} cm · cách tường trước ${Math.round(g.y)} cm`;
+    dragTip(ev,`<b>${t}</b><span>${sub}</span>`);
+  }
+  function sdDown(e,o,kind){
+    e.preventDefault(); e.stopPropagation();
+    const R=S.room, g=stageGeom(+R.roomWidth||600,+R.stageLength||0,false)[o];
+    sd={o,kind,x0:e.clientX,y0:e.clientY,g:{x:g.x,y:g.y,w:g.w,h:g.h},s,moved:false};
+    sdTip(e);
+    document.addEventListener('pointermove',sdMv); document.addEventListener('pointerup',sdUp); document.addEventListener('pointercancel',sdUp);
+  }
+  function sdMv(ev){
+    if(!sd) return;
+    const dx=(ev.clientX-sd.x0)/sd.s, dy=(ev.clientY-sd.y0)/sd.s;
+    if(!sd.moved){ if(Math.hypot(dx*sd.s,dy*sd.s)<2) return; sd.moved=true; snap(); }
+    const R=S.room, r5=v=>Math.round(v/5)*5, G=sd.g;
+    const kx=sd.o==='A'?'altarX':'podiumX', ky=sd.o==='A'?'altarY':'podiumY';
+    if(sd.kind==='mv'){ R[kx]=r5(G.x+dx); R[ky]=r5(G.y+dy); }
+    else{
+      R[kx]=Math.round(G.x); R[ky]=Math.round(G.y);            // giữ góc trên trái khi đổi kích thước
+      const kw=sd.o==='A'?'altarW':'podiumW', kh=sd.o==='A'?'altarH':'podiumH';
+      R[kw]=Math.max(10,r5(G.w+dx)); R[kh]=Math.max(10,r5(G.h+dy));
+    }
+    sdTip(ev); update();
+    if(!raf) raf=requestAnimationFrame(()=>{ raf=null; renderMap(); });
+  }
+  function sdUp(){
+    document.removeEventListener('pointermove',sdMv); document.removeEventListener('pointerup',sdUp); document.removeEventListener('pointercancel',sdUp);
+    if(sd&&sd.moved){                       // chốt vị trí thật sau khi đã tránh nhau
+      const R=S.room, g=stageGeom(+R.roomWidth||600,+R.stageLength||0,false);
+      R.altarX=Math.round(g.A.x); R.altarY=Math.round(g.A.y);
+      R.podiumX=Math.round(g.P.x); R.podiumY=Math.round(g.P.y);
+    }
+    sd=null; dragTip(null); refreshRoom(); renderMap(); update();
+  }
+  ['altarW','altarH','podiumW','podiumH'].forEach(k=>{ const el=document.getElementById(k); if(el) el.addEventListener('input',()=>setTimeout(update,0)); });
   function update(){
     const R=S.room, W=Math.max(100,+R.roomWidth||600), Ht=Math.max(100,+R.roomLength||1200);
     const avail=Math.max(260,(box.parentElement&&box.parentElement.clientWidth)||340);
@@ -5372,6 +5421,24 @@ function refreshRoom(){
              wallMarginRight:[X(W)+PX/2,mid], wallMarginBottom:[X(W)+PX/2,Y(Ht-mb/2)]};
     if(P.wallMarginLeft[1]-P.stageLength[1]<gap) P.wallMarginLeft[1]=P.stageLength[1]+gap;
     if(P.wallMarginBottom[1]-P.wallMarginRight[1]<gap) P.wallMarginBottom[1]=P.wallMarginRight[1]+gap;
+    const st2=q('.rdst'); st2.innerHTML='';
+    if(SL>20){
+      const G=stageGeom(W,SL,false);
+      [['A','#a8841a'],['P','#7a4f2a']].forEach(([o,col])=>{
+        const b=G[o], x=X(b.x), y=Y(b.y), bw=b.w*s, bh=b.h*s;
+        const body=document.createElementNS(NS,'rect');
+        at(body,{x,y,width:Math.max(4,bw),height:Math.max(4,bh),fill:'transparent',stroke:col,'stroke-width':1.5,'stroke-dasharray':'4,3',class:'rdsb'});
+        body.style.cursor='move';
+        const t1=document.createElementNS(NS,'title'); t1.textContent=zh()?`拖曳移動${SNAME[o][1]}`:`Kéo để dời ${SNAME[o][0]}`; body.appendChild(t1);
+        body.addEventListener('pointerdown',e=>sdDown(e,o,'mv'));
+        const gr=document.createElementNS(NS,'rect');
+        at(gr,{x:x+bw-6,y:y+bh-6,width:12,height:12,rx:2,fill:'#fff',stroke:col,'stroke-width':2});
+        gr.style.cursor='nwse-resize';
+        const t2=document.createElementNS(NS,'title'); t2.textContent=zh()?`拖曳調整${SNAME[o][1]}大小`:`Kéo để đổi kích thước ${SNAME[o][0]}`; gr.appendChild(t2);
+        gr.addEventListener('pointerdown',e=>sdDown(e,o,'sz'));
+        st2.append(body,gr);
+      });
+    }
     Object.entries(C).forEach(([k,o])=>{
       o.c.style.left=P[k][0]+'px'; o.c.style.top=P[k][1]+'px';
       o.c.querySelector('.cap').textContent=zh()?o.cn:o.vi;
@@ -6135,7 +6202,9 @@ window.gsRelang=()=>{ paintLabels(); if(GS.last) show(GS.last.st,GS.last.main,GS
 const norm=v=>{ const n=parseInt(String(v==null?'':v).replace(/\D/g,''),10); return isNaN(n)||n<1?null:n; };
 
 /* ---------- gọi máy chủ, có hạn chờ ---------- */
+const PREVIEW=/(^|\.)githack\.com$/.test(location.hostname);   // bản xem thử trên web: không đụng Google Sheet thật
 async function call(body){
+  if(PREVIEW) throw GsErr('Bản xem thử không nối Google Sheet thật, nên không đăng nhập được','預覽版不連接正式的 Google 試算表，無法登入');
   if(!GS_URL) throw GsErr('Chưa cài link Apps Script (GS_URL)','尚未設定 Apps Script 連結（GS_URL）');
   const ctl=new AbortController();
   const timer=setTimeout(()=>ctl.abort(),REQ_MS);
@@ -6216,6 +6285,12 @@ function logout(){
 }
 
 /* ---------- đăng nhập ---------- */
+if(PREVIEW){                                     // dải báo bản xem thử
+  const b=document.createElement('div'); b.id='previewbar';
+  b.textContent=T('Bản xem thử: chỉ để xem cách dùng. Không nối Google Sheet thật, nút Đăng nhập không có tác dụng.',
+                  '預覽版：僅供試用。不連接正式的 Google 試算表，登入按鈕無效。');
+  document.body.appendChild(b); document.body.classList.add('haspreview');
+}
 async function login(){
   const code=prompt(T('Nhập mã đăng nhập (chỉ dùng cho lần mở này, không lưu trên máy):',
                       '請輸入登入碼（僅用於本次，不儲存在本機）：'),'');

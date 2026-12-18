@@ -426,6 +426,8 @@ select.nosex{background:#fdecea!important;color:#b3261e!important;box-shadow:ins
   padding:14px 16px 12px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:15px;line-height:1.45}
 #tourBox h4{margin:0 0 6px;font-size:16px}
 #tourBox p{margin:0 0 12px}
+.papernote{margin:8px 0 2px;padding:7px 9px;border-left:3px solid #d98b1c;background:#fff4e0;color:#5a3d10;border-radius:6px;font-size:var(--fs-xs);line-height:1.45}
+#tourBox p.warn{background:#fff4e0;border-left:3px solid #d98b1c;padding:7px 9px;border-radius:6px;font-size:13px}
 #tourBox .tb{display:flex;gap:8px;align-items:center}
 #tourBox .tb .n{flex:1;color:#7a736a;font-size:13px}
 #tourBox button{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:0;cursor:pointer;background:#efe9df;color:#1d1b18}
@@ -1465,6 +1467,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
           <input type="text" inputmode="numeric" data-num autocomplete="off" id="pw" min="80" max="900" step="1">
           <input type="text" inputmode="numeric" data-num autocomplete="off" id="ph" min="80" max="900" step="1"><span class="unit">mm</span>
         </div>
+        <p class="papernote" id="paperNote">Khổ mặc định là 358 × 255 mm, cỡ một tờ sớ thường dùng. Giấy sớ mỗi nơi bán có thể khác vài ly, nên trước khi in hãy đo tờ sớ của bạn. Nếu khác, nhập lại đúng chiều rộng và chiều cao ở Tự nhập.</p>
         </div>
       </div>
       <div class="grp">
@@ -1564,7 +1567,7 @@ const ZH_RANGE='U+2E80-2FDF, U+3000-303F, U+3100-31FF, U+3200-9FFF, U+F900-FAFF,
 let uiZhFace=null, uiZhN=0, uiZhFam='', zhBoldFaces=[];
 
 const S = {
-  pw:353, ph:250, framePad:0,
+  pw:358, ph:255, framePad:0,                      // mặc định = cỡ tờ sớ thật (rộng × cao, mm)
   cps:7, cps1:7, cps2:7, foldPad:0.8, marginRight:2, marginLeft:2, marginTop:2.2, marginBottom:1.1,
   headerCols:8, indentFrom:5,
   numH:1, autoNameH:false, nameH:3.6,
@@ -1735,6 +1738,7 @@ while(S.header.length<S.headerCols) S.header.push("");
 
 /* --------------------------------------------------------- ngôn ngữ */
 const I18N={
+ 'Khổ mặc định là 358 × 255 mm, cỡ một tờ sớ thường dùng. Giấy sớ mỗi nơi bán có thể khác vài ly, nên trước khi in hãy đo tờ sớ của bạn. Nếu khác, nhập lại đúng chiều rộng và chiều cao ở Tự nhập.':'預設紙張是 358 × 255 mm，是常用疏文紙的尺寸。各處買的疏文紙可能差幾毫米，列印前請先量自己的疏文紙；若不同，在「自訂」輸入實際的寬和高。',
  'Tiêu đề · Danh sách nam nữ · Thống kê':'表頭 · 乾坤名冊 · 共計',
  'Trang':'頁面','Tiêu đề':'表頭','Chữ':'字體','Phòng':'場地',
  'Ghi danh':'報名','Sơ đồ':'座位圖','Danh sách':'名冊','Nạp vào danh sách':'匯入名單',
@@ -1836,7 +1840,7 @@ const I18N={
    '僅所選格子會被壓扁。已壓扁的格子角上有小圓點，該點不會列印。'
 };
 function L(t){ return (S.lang==='zh' && I18N[t]) ? I18N[t] : t; }
-const TRANS_SEL='#tabs button,.grp>h2,.blk>h3,#bSet .lb,.row>label,.row>label>span,.pane .btn,.unit,.seg button,#toolbar .btn,'+
+const TRANS_SEL='.papernote,#tabs button,.grp>h2,.blk>h3,#bSet .lb,.row>label,.row>label>span,.pane .btn,.unit,.seg button,#toolbar .btn,'+
   '#pdfbox h3,#pdfbox li,#pdfbox .btn,#pdfguides span,#paper option,#sheetSize option,dl.keys dt,dl.keys dd,.note,'+
   '#klPreset option,#klTitleAlign option,#klCellStyle option,#klInk option,#klTextColor option,#klAlignH option,#klAlignV option,'+
   '#setbox .btn,#sethead h3';
@@ -5474,7 +5478,9 @@ restoreFonts();                                  // font đã nạp lần trư�
            :'Kéo một tên thả vào ghế trống. Trên điện thoại: chạm giữ tên rồi kéo, hoặc chạm tên rồi chạm ghế. Muốn nhanh thì bấm Xếp tự động.'},
       {sel:'#viewseg button[data-view="print"]', t:zh?'3. 列印':'3. In ra',
        d:zh?'排好後打開「名單」看成品，再按上方的列印按鈕即可列印或存成 PDF。'
-           :'Xếp xong, mở mục Danh sách để xem bản in, rồi bấm nút In ở phía trên để in hoặc lưu PDF.'}
+           :'Xếp xong, mở mục Danh sách để xem bản in, rồi bấm nút In ở phía trên để in hoặc lưu PDF.',
+       w:zh?'注意：預設紙張是 358 × 255 mm。各處買的疏文紙可能差幾毫米，列印前請先量自己的疏文紙；若不同，到「設定 › 紙張」的「自訂」輸入實際寬和高。'
+           :'Lưu ý: khổ giấy mặc định là 358 × 255 mm. Giấy sớ mỗi nơi bán có thể khác vài ly, nên trước khi in hãy đo tờ sớ của mình. Nếu khác, vào Cài đặt › Khổ giấy, nhập lại đúng chiều rộng và chiều cao ở Tự nhập.'}
     ];
   };
   let i=0, hole=null, box=null;
@@ -5514,7 +5520,9 @@ restoreFonts();                                  // font đã nạp lần trư�
     go.textContent= i<all.length-1 ? (zh?'下一步':'Tiếp') : (zh?'開始使用':'Bắt đầu');
     go.onclick=()=>{ if(i<all.length-1){ i++; show(); } else end(); };
     tb.append(n); if(i<all.length-1) tb.append(sk); tb.append(go);
-    box.append(h,p,tb);
+    box.append(h,p);
+    if(st.w){ const w=document.createElement('p'); w.className='warn'; w.textContent=st.w; box.append(w); }
+    box.append(tb);
     requestAnimationFrame(place);
   }
   function start(name){

@@ -872,6 +872,9 @@ body.v-klu #klutools{display:flex;align-items:center;gap:7px;margin-left:10px}
 #tabs button[data-p=p-head]{--ic:var(--ic-title)}
 #tabs button[data-p=p-kltext]{--ic:var(--ic-text)}
 #bStats{--ic:var(--ic-stats)}
+#toolbar #bStats{align-self:center;border:1.5px solid var(--accent);color:var(--accent);font-weight:var(--fw-strong);background:var(--panel);padding:6px 14px}
+#toolbar #bStats::before{background:currentColor}
+body.v-klu #toolbar #bStats{display:none}
 #bFit,#klFit{--ic:var(--ic-fit)}
 #bFile{--ic:var(--ic-file)}
 #settabs button,#bFont,#bPodiumReset,#setClose{display:inline-flex;align-items:center;justify-content:center;gap:7px}
@@ -1311,7 +1314,6 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
   <div id="toolbar">
     <div id="regtools" class="onlyreg">
       <button class="btn" id="bRegAdd">+ Thêm dòng</button>
-      <button class="btn" id="bStats">Thống kê lớp</button>
       <span class="sep"></span>
       <button class="btn" id="bRegZoomOut">−</button><span id="regzoomval">100%</span><button class="btn" id="bRegZoomIn">+</button>
     </div>
@@ -1350,6 +1352,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
         <button class="btn" id="bKlu" title="Soạn và in nguyện văn 愿文">Mở nguyện văn</button>
       </div>
     </div>
+    <button class="btn" id="bStats" title="Mở bảng thống kê lớp để xem, in hoặc lưu PDF">Thống kê lớp</button>
     <span class="sep"></span>
     <button class="btn primary" id="bPrint" title="In hoặc lưu PDF" aria-label="In hoặc lưu PDF"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 3h10a1 1 0 0 1 1 1v3h1.5A2.5 2.5 0 0 1 22 9.5v5a2.5 2.5 0 0 1-2.5 2.5H18v3a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-3H4.5A2.5 2.5 0 0 1 2 14.5v-5A2.5 2.5 0 0 1 4.5 7H6V4a1 1 0 0 1 1-1Zm1 4h8V5H8v2Zm8 8H8v4h8v-4Zm2 0v1h1.5a.5.5 0 0 0 .5-.5v-5a.5.5 0 0 0-.5-.5h-15a.5.5 0 0 0-.5.5v5c0 .28.22.5.5.5H6v-1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1Zm.25-4.75a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg></button>
     <input type="file" id="fileIn" accept=".json" hidden>

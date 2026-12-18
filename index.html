@@ -424,6 +424,12 @@ select.nosex{background:#fdecea!important;color:#b3261e!important;box-shadow:ins
 #infotip p{margin:0 0 8px}
 #infotip svg{display:block;width:100%;height:auto;margin:4px 0 2px}
 #rowSplit>label{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+#hcbar{position:fixed;z-index:60;display:none;gap:6px;padding:4px;background:var(--panel,#fff);border:1px solid var(--line,#ccc);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#hcbar.on{display:flex}
+#hcbar button{font:inherit;font-size:13px;padding:6px 10px;border-radius:7px;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:inherit;cursor:pointer;white-space:nowrap;min-height:34px}
+#hcbar button.del{color:#b3261e}
+#hcbar button:disabled{opacity:.4;cursor:default}
+@media print{#hcbar{display:none!important}}
 #tourHole{position:fixed;z-index:200;border-radius:10px;box-shadow:0 0 0 9999px rgba(20,16,12,.55);pointer-events:none;transition:all .2s}
 #tourBox{position:fixed;z-index:201;width:min(320px,calc(100vw - 24px));background:#fff;color:#1d1b18;border-radius:12px;
   padding:14px 16px 12px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:15px;line-height:1.45}
@@ -2491,6 +2497,7 @@ function paintSelection(){
     d.classList.toggle('sel', sel.has(d.dataset.slot));
     d.classList.toggle('cur', cur===d.dataset.slot);
   });
+  if(window.hcBar) window.hcBar();
 }
 function selectOnly(id){ sel=new Set(id?[id]:[]); cur=id; paintSelection(); }
 function selectRange(a,b){
@@ -3055,6 +3062,49 @@ function deleteHeadCol(i){
   if(cur&&/^h\d+$/.test(cur)) selectOnly(null);
   buildHeadList(); render();
 }
+
+function insertHeadCol(i){                      // thêm một cột trống ngay sau cột i
+  if(S.headerCols>=42) return;
+  snap();
+  while(S.header.length<S.headerCols) S.header.push('');
+  S.header.splice(i+1,0,'');
+  S.headerCols++;
+  if(S.indentFrom>0 && i+2<=S.indentFrom) S.indentFrom++;   // cột thụt vẫn là cột cũ
+  $('#headerCols').value=S.headerCols; $('#indentFrom').value=S.indentFrom;
+  buildHeadList(); render(); selectOnly('h'+(i+1));
+}
+
+/* ---------- nút Thêm cột / Xoá cột hiện ngay cạnh cột tiêu đề đang chọn trên tờ ---------- */
+(()=>{
+  const bar=document.createElement('div'); bar.id='hcbar';
+  const bAdd=document.createElement('button'); bAdd.type='button';
+  const bDel=document.createElement('button'); bDel.type='button'; bDel.className='del';
+  bar.append(bAdd,bDel); document.body.appendChild(bar);
+  const idx=()=> (cur&&/^h\d+$/.test(cur)) ? +cur.slice(1) : -1;
+  bar.addEventListener('mousedown',e=>e.stopPropagation());
+  bAdd.onclick=()=>{ const i=idx(); if(i>=0) insertHeadCol(i); };
+  bDel.onclick=()=>{ const i=idx(); if(i<0) return; deleteHeadCol(i);
+    const n=Math.max(2,+S.headerCols||2); selectOnly('h'+Math.min(i,n-1)); };
+  function place(){
+    const i=idx();
+    if(i<0||S.view!=='print'||sel.size>1){ bar.classList.remove('on'); return; }
+    const c=page.querySelector('.cell.slot[data-slot="h'+i+'"]');
+    if(!c){ bar.classList.remove('on'); return; }
+    const zh=S.lang==='zh', n=Math.max(2,+S.headerCols||2);
+    bAdd.textContent=zh?'＋ 加一欄':'+ Thêm cột'; bAdd.title=zh?'在這一欄後面加一個空欄':'Thêm một cột trống ngay sau cột này';
+    bDel.textContent=zh?'× 刪除此欄':'× Xoá cột'; bDel.title=zh?'刪除這一欄（可按 Ctrl+Z 復原）':'Xoá cột này (bấm Ctrl+Z để lấy lại)';
+    bAdd.disabled=n>=42; bDel.disabled=n<=2;
+    bar.classList.add('on');
+    const r=c.getBoundingClientRect(), w=bar.offsetWidth, h=bar.offsetHeight;
+    let x=r.left+r.width/2-w/2, y=r.top-h-6;
+    if(y<8) y=Math.min(innerHeight-h-8, r.top+6);
+    x=Math.max(8,Math.min(innerWidth-w-8,x));
+    bar.style.left=x+'px'; bar.style.top=y+'px';
+  }
+  window.hcBar=place;
+  const pw=document.getElementById('pagewrap'); if(pw) pw.addEventListener('scroll',place,{passive:true});
+  addEventListener('resize',place);
+})();
 
 function syncBulk(){ renderReg(); }
 
@@ -4997,6 +5047,7 @@ function viewFromHash(){
   return v||null;
 }
 function setView(v,fromHistory){
+  setTimeout(()=>{ if(window.hcBar) window.hcBar(); },0);
   S.view=v;
   if(!fromHistory&&location.hash.slice(1)!==VIEW_HASH[v]){   // mỗi màn hình một địa chỉ: tải lại vẫn ở chỗ cũ, nút Lùi về màn hình trước
     try{ history[location.hash?'pushState':'replaceState'](null,'','#'+VIEW_HASH[v]); }catch(e){}
@@ -5688,8 +5739,8 @@ restoreFonts();                                  // font đã nạp lần trư�
           ['📏','先量宣紙，到「設定 › 紙張」改尺寸（預設 358 × 255 mm）'],['✂️','印表機只能印 A4：打開「列印時分兩頁」→ 印兩張 A4 再拼起來'],['🧱','選每一段的欄數、邊距，右邊的宣紙跟著變']]
         :[['📏','Đo tờ sớ thật, chỉnh ở Cài đặt › Khổ giấy (mặc định 358 × 255 mm)'],['✂️','Máy in chỉ in A4: bật Chia đôi trang → in 2 tờ A4 rồi ghép lại'],['🧱','Chọn số cột từng khoảng, lề, khoảng cách. Tờ sớ bên cạnh đổi theo']]},
       {sel:['#tabs button[data-p="p-head"]','#p-head'], enter:'head', t:zh?'第 2 步：填標題':'Bước 2: Điền tiêu đề', b:zh?[
-          ['🕒','第一欄：時間'],['📍','第二欄：地點'],['🏷️','第三欄以後：其他標題內容'],['➕','要多一欄或少一欄：改「標題欄數」，或按 × 刪除']]
-        :[['🕒','Cột 1: thời gian'],['📍','Cột 2: địa điểm'],['🏷️','Cột 3 trở đi: các nội dung tiêu đề khác'],['➕','Thêm hay bớt cột: đổi Tổng số cột tiêu đề, hoặc bấm × để xoá']]},
+          ['🕒','第一欄：時間'],['📍','第二欄：地點'],['🏷️','第三欄以後：其他標題內容'],['➕','在右邊宣紙上點一個標題欄 → 按「＋ 加一欄」或「× 刪除此欄」']]
+        :[['🕒','Cột 1: thời gian'],['📍','Cột 2: địa điểm'],['🏷️','Cột 3 trở đi: các nội dung tiêu đề khác'],['➕','Thêm hay bớt cột: bấm vào một cột tiêu đề trên tờ sớ → + Thêm cột hoặc × Xoá cột']]},
       {sel:'#pagewrap', enter:'list', t:zh?'第 3 步：檢查宣紙':'Bước 3: Xem lại tờ sớ', b:zh?[
           ['👀','看一遍標題和姓名'],['✏️','哪裡要改，雙擊那一格直接改']]
         :[['👀','Đọc lại tiêu đề và tên trên tờ'],['✏️','Chỗ nào cần sửa, bấm đúp vào ô đó để sửa ngay']]},

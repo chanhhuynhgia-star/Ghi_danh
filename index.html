@@ -3428,7 +3428,7 @@ const pdfmask=$('#pdfmask');
 function openPdf(){
   const zh=S.lang==='zh';
   $('#printGuides').checked=S.printGuides;
-  $('#pdfDl').textContent=S.view==='print'?(zh?'下載向量 PDF':'Tải PDF vector'):(zh?'下載 PDF':'Tải PDF');
+  $('#pdfDl').textContent=zh?'下載向量 PDF':'Tải PDF vector';
   $('#pdfguides').style.display = S.view==='print' ? 'flex' : 'none';
   $('#pdfmapopts').style.display = S.view==='map' ? 'block' : 'none';
   $('#pdfDl').style.display = (S.view==='print'||S.view==='map') ? '' : 'none';
@@ -3447,16 +3447,16 @@ $('#bPrint').onclick=openPdf;
 $('#pdfCancel').onclick=()=>pdfmask.classList.remove('on');
 pdfmask.onclick=e=>{ if(e.target===pdfmask) pdfmask.classList.remove('on'); };
 $('#printGuides').onchange=()=>{ S.printGuides=$('#printGuides').checked; render(); };
-/* ---------- Tải PDF thẳng, không qua hộp thoại in: danh sách dùng chữ vector, sơ đồ dùng ảnh ---------- */
+/* ---------- Tải PDF thẳng, không qua hộp thoại in: danh sách và sơ đồ dùng chữ vector ---------- */
 function loadLib(src,ok){
   return ok() ? Promise.resolve() : new Promise((res,rej)=>{
     const sc=document.createElement('script'); sc.src=src; sc.onload=()=>res(); sc.onerror=()=>rej(new Error(src)); document.head.appendChild(sc);
   });
 }
-function downloadBlobPdf(bytes){
+function downloadBlobPdf(bytes,filename='danh-sach-can-khon.pdf'){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
-  a.download='danh-sach-can-khon.pdf';
+  a.download=filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
@@ -3466,15 +3466,16 @@ async function downloadPdf(){
   btn.disabled=true; btn.textContent=zh?'正在產生 PDF…':'Đang tạo PDF…';
   const box=document.createElement('div'); box.className='pdfrender'+(S.printGuides?' guides':'');
   box.setAttribute('translate','no');
-  let usedPA=false;
+  const view=S.view;
   try{
-    if(S.view==='print'){
-      await Promise.all([
-        loadLib('lib/pdf-lib.min.js',()=>!!window.PDFLib),
-        loadLib('lib/fontkit.umd.min.js',()=>!!window.fontkit)
-      ]);
-      const {exportRoster}=await import('./lib/roster-pdf.js');
-      await document.fonts.ready;
+    await Promise.all([
+      loadLib('lib/pdf-lib.min.js',()=>!!window.PDFLib),
+      loadLib('lib/fontkit.umd.min.js',()=>!!window.fontkit)
+    ]);
+    const {exportRoster,exportMap}=await import('./lib/roster-pdf.js?v=2');
+    await document.fonts.ready;
+    if(S.view!==view) return;
+    if(view==='print'){
       render();
       if(!LAST.cells.length) throw Error('Empty layout');
       const cut=cutX();
@@ -3489,36 +3490,21 @@ async function downloadPdf(){
       document.body.appendChild(box);
       const bytes=await exportRoster(copy,{...S},cut,LAST.g,userFontBufs);
       downloadBlobPdf(bytes);
-      pdfmask.classList.remove('on');
-      return;
-    }
-    await loadLib('lib/html2canvas.min.js',()=>!!window.html2canvas);
-    await loadLib('lib/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
-    await document.fonts.ready;
-    const pages=[];
-    {
-      fitForPrint(); usedPA=true;
-      const pa=$('#printarea'), wrap=document.createElement('div'); wrap.className='pdfpage';
+    }else{
+      const pa=$('#printarea'), wrap=document.createElement('div');
       wrap.style.cssText='width:198mm;padding:0;background:#fff';
-      [...pa.childNodes].forEach(n=>wrap.appendChild(n.cloneNode(true)));
-      box.appendChild(wrap); pages.push({el:wrap,w:210,h:297,m:6});
+      try{
+        fitForPrint();
+        wrap.append(...pa.childNodes);
+      }finally{
+        document.body.classList.remove('pmode');
+        pa.replaceChildren();
+      }
+      box.appendChild(wrap);
+      document.body.appendChild(box);
+      const bytes=await exportMap(wrap,userFontBufs);
+      downloadBlobPdf(bytes,'so-do-cho-ngoi.pdf');
     }
-    if(!pages.length) throw new Error('empty');
-    document.body.appendChild(box);
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const {jsPDF}=window.jspdf; let doc=null;
-    for(const pg of pages){
-      const cv=await window.html2canvas(pg.el,{scale:3,backgroundColor:'#ffffff',logging:false,useCORS:true});
-      const W=pg.w, H=pg.h;
-      if(!doc) doc=new jsPDF({orientation:W>H?'landscape':'portrait',unit:'mm',format:[W,H],compress:true});
-      else doc.addPage([W,H],W>H?'landscape':'portrait');
-      const aw=W-2*pg.m, ah=H-2*pg.m;
-      let iw=aw, ih=cv.height*aw/cv.width;            // giữ đúng tỉ lệ; sơ đồ dài quá thì thu cho vừa trang
-      if(ih>ah){ ih=ah; iw=cv.width*ah/cv.height; }
-      const x=pg.m+(aw-iw)/2, y=pg.m;
-      doc.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',x,y,iw,ih,undefined,'FAST');
-    }
-    doc.save('so-do-cho-ngoi.pdf');
     pdfmask.classList.remove('on');
   }catch(e){
     console.error(e);
@@ -3527,7 +3513,6 @@ async function downloadPdf(){
     }else toast(zh?'無法產生 PDF，請改用「開啟列印視窗」。':'Chưa tạo được PDF. Hãy dùng nút "Mở hộp thoại in".');
   }finally{
     box.remove();
-    if(usedPA){ document.body.classList.remove('pmode'); const pa=$('#printarea'); if(pa) pa.innerHTML=''; }
     btn.disabled=false; btn.textContent=lab;
   }
 }

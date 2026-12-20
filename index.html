@@ -4766,10 +4766,10 @@ function renderMap(){
   const tip=document.createElement('span'); tip.className='mapnote'; tip.style.marginLeft='6px';
   const touchUI = window.matchMedia && matchMedia('(any-pointer:coarse)').matches;
   tip.textContent = touchUI
-    ? (zh ? '長按姓名拖到座位 · 點有人的座位取消' : kmText('Nhấn giữ tên rồi kéo vào ghế · chạm ghế có người để bỏ số'))
+    ? (zh ? '長按姓名拖到座位 · 點選座位並確認後取消座號' : kmText('Nhấn giữ tên rồi kéo vào ghế · chạm ghế rồi xác nhận để bỏ số'))
     : (zh ? '拖曳姓名到座位' : kmText('Kéo tên vào ghế'));
-  tip.title = zh ? '點已有人的座位則取消該號。乾坤不可互坐。'
-                 : kmText('Bấm ghế đã có người để bỏ số. Nam nữ không ngồi chéo khu.');
+  tip.title = zh ? '點選有人的座位，確認後才會取消座號。乾坤不可互坐。'
+                 : kmText('Bấm ghế đã có người rồi xác nhận để bỏ số. Nam nữ không ngồi chéo khu.');
   zbar.appendChild(tip);
 
   let lay=bestLayout(seatMax('m'),seatMax('f'));
@@ -4958,7 +4958,13 @@ function renderMap(){
           return `<text x="${R.chairWidth/2}" y="45" text-anchor="middle" font-size="10.5" fill="#7b8590" ${fit}>${esc(st)}</text>`; })()}`;
       seat.addEventListener('click',()=>{
         if(mapSelMode) return;                    // đang chọn ghế thì không xếp người
-        if(p){ snap(); p.seat=null; pickedId=p.id; }
+        if(p){
+          const name=String(p.name||'').trim() || (zh?'（未填姓名）':kmText('(chưa có tên)'));
+          const message=zh ? `確定取消「${name}」的座號 ${num} 嗎？`
+                           : kmMsg('Bỏ số ghế # của #?',num,name);
+          if(!window.confirm(message)) return;
+          snap(); p.seat=null; pickedId=p.id;
+        }
         else if(pickedId){
           const q=S.people.find(z=>z.id===pickedId);
           if(q){

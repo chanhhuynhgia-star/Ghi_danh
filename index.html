@@ -13,7 +13,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="清書表格">
 <meta name="theme-color" content="#ffffff">
+<script src="lib/km.js"></script>
 <style>
+@font-face{font-family:KhmerSiemreap;src:url('fonts/KhmerOSsiemreap.ttf') format('truetype');unicode-range:U+1780-17FF,U+19E0-19FF;font-display:swap}
+html:lang(km) :is(button,label,.btn,.note,.row,.regbar,.grp h2,.blk h3,select){letter-spacing:normal;line-height:1.65}
+html:lang(km) :is(.row>label,.grp h2,.blk h3,#pdfbox .btn){white-space:normal}
+html:lang(km) #pdfbox .btnrow{flex-wrap:wrap}
+html:lang(km) #regtable th{white-space:normal;overflow-wrap:anywhere}
+html:lang(km) #viewseg button{margin-inline:4px}
+html:lang(km) #reghead .count{white-space:normal}
+
 /* Hallmark · checked: 2026-10-27 · genre: modern-minimal (inferred) · shape: app screen
  * floor: 0 FAIL · fixed: 1, 4, 6, 7, 7a, 9, 10, 29, 40 · structural: printed (24b, F7)
  * built: the project · redesign: polish · v2.0.0 */
@@ -54,9 +63,9 @@
   --fs-glyph:19px; --fs-glyph-lg:22px;
   --fw-regular:400; --fw-strong:600; --fw-heavy:700;
   /* faces: --zhui is the user's uploaded Han face, set by script on <html> */
-  --font-ui:var(--zhui),-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",Arial,sans-serif;
-  --font-zh:var(--zhui),-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,'Kaiti TC','Kaiti SC','KaiTi','BiauKai','標楷體','Noto Serif TC',serif;
-  --font-zh-title:var(--zhui),'Kaiti TC','BiauKai','標楷體','KaiTi','Noto Serif TC',serif;
+  --font-ui:KhmerSiemreap,var(--zhui),-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --font-zh:KhmerSiemreap,var(--zhui),-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,'Kaiti TC','Kaiti SC','KaiTi','BiauKai','標楷體','Noto Serif TC',serif;
+  --font-zh-title:KhmerSiemreap,var(--zhui),'Kaiti TC','BiauKai','標楷體','KaiTi','Noto Serif TC',serif;
   --font-num:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   --font-mono:ui-monospace,Menlo,monospace;
   /* icon nét mảnh, cùng nét 1.5 với nút ẩn/hiện; tô bằng màu chữ qua mask */
@@ -1379,7 +1388,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
     <span id="acctDot"></span><span class="nm" id="acctName">Đăng nhập</span><span id="acctRole" style="display:none"></span>
   </button>
   <button id="bSet" title="Cài đặt" aria-label="Cài đặt"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.62l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.12.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.67 8.86a.5.5 0 0 0 .12.62l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.62l1.92 3.32c.12.22.38.3.6.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.08.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.62l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/></svg><span class="lb">Cài đặt</span></button>
-  <select id="lang" autocomplete="off" title="Ngôn ngữ · 語言"><option value="vi">Việt</option><option value="zh">中文</option></select>
+  <select id="lang" autocomplete="off" title="Ngôn ngữ · 語言"><option value="vi">Việt</option><option value="zh">中文</option><option value="km">ខ្មែរ</option></select>
   </div>
 </aside>
 
@@ -1716,12 +1725,12 @@ function renderLangPanel(){                       // bảng điều khiển: dan
     const nm=document.createElement('div'); nm.className='nm'; nm.textContent=v;
     const rg=document.createElement('div'); rg.className='rg';
     const parts=[]; if(seats.f.length) parts.push('坤 '+rangeText(seats.f)); if(seats.m.length) parts.push('乾 '+rangeText(seats.m));
-    rg.textContent = tot ? parts.join(' · ') : (zh?'尚未指定座位':'Chưa gán ghế nào');
+    rg.textContent = tot ? parts.join(' · ') : (zh?'尚未指定座位':kmText('Chưa gán ghế nào'));
     info.append(nm,rg);
     const x=document.createElement('button'); x.className='x'; x.textContent='×';
-    x.title = zh?'刪除此語言':'Xoá ngôn ngữ này';
+    x.title = zh?'刪除此語言':kmText('Xoá ngôn ngữ này');
     x.onclick=()=>{
-      if(tot && !confirm(zh?`刪除「${v}」並取消 ${tot} 個座位的指定？`:`Xoá "${v}" và bỏ gán ${tot} ghế?`)) return;
+      if(tot && !confirm(zh?`刪除「${v}」並取消 ${tot} 個座位的指定？`:kmMsg("Xoá \"#\" và bỏ gán # ghế?", v, tot))) return;
       snap();
       ['m','f'].forEach(sx=>{ const map=seatLangOf(sx); Object.keys(map).forEach(n=>{ if(langKey(map[n])===k) delete map[n]; }); });
       S.langList=(S.langList||[]).filter(t=>langKey(t)!==k);
@@ -1730,14 +1739,14 @@ function renderLangPanel(){                       // bảng điều khiển: dan
     row.append(d,info,x); box.appendChild(row);
   });
   const tg=document.createElement('div'); tg.className='row ltoggle';
-  const tl=document.createElement('label'); tl.textContent=zh?'座位上顯示語言':'Hiện ngôn ngữ trên ghế';
+  const tl=document.createElement('label'); tl.textContent=zh?'座位上顯示語言':kmText('Hiện ngôn ngữ trên ghế');
   const tc=document.createElement('input'); tc.type='checkbox'; tc.checked=S.showSeatLang!==false;
   tc.onchange=()=>{ S.showSeatLang=tc.checked; renderMap(); };
   tg.append(tl,tc); box.appendChild(tg);
   const add=document.createElement('div'); add.className='ladd';
   const inp=document.createElement('input'); inp.type='text'; inp.spellcheck=false;
-  inp.placeholder = zh?'新增語言，例：English':'Thêm ngôn ngữ, vd: English';
-  const b=document.createElement('button'); b.className='btn'; b.textContent=zh?'新增':'Thêm';
+  inp.placeholder = zh?'新增語言，例：English':kmText('Thêm ngôn ngữ, vd: English');
+  const b=document.createElement('button'); b.className='btn'; b.textContent=zh?'新增':kmText('Thêm');
   const doAdd=()=>{ const v=inp.value.trim(); if(!v) return;
     if(!allLangs().list.some(x=>x.k===langKey(v))){ S.langList=(S.langList||[]).concat([v]); }
     inp.value=''; renderMap(); };
@@ -1745,15 +1754,15 @@ function renderLangPanel(){                       // bảng điều khiển: dan
   add.append(inp,b); box.appendChild(add);
   const foot=document.createElement('div'); foot.className='lfoot';
   const bs=document.createElement('button'); bs.className='btn lsel'+(mapSelMode?' on':'');
-  bs.innerHTML = mapSelMode ? '<span class="ic">✓</span>'+(zh?'完成選取':'Xong, tắt chọn ghế')
-                           : '<span class="ic">⬚</span>'+(zh?'選取座位來指定語言':'Chọn ghế để gán ngôn ngữ')+'<span class="chev">›</span>';
+  bs.innerHTML = mapSelMode ? '<span class="ic">✓</span>'+(zh?'完成選取':kmText('Xong, tắt chọn ghế'))
+                           : '<span class="ic">⬚</span>'+(zh?'選取座位來指定語言':kmText('Chọn ghế để gán ngôn ngữ'))+'<span class="chev">›</span>';
   bs.onclick=()=>{ mapSelMode=!mapSelMode; mapSel.clear(); pickedId=null; renderMap(); if(mapSelMode&&window.LANGHELP) LANGHELP(true); };
   const note=document.createElement('p'); note.className='note';
   note.textContent = zh
     ? '在座位圖上點選或框選座位，再按語言名稱。'
-    : 'Chạm hoặc kéo chọn ghế trên sơ đồ, rồi bấm tên ngôn ngữ.';
+    : kmText('Chạm hoặc kéo chọn ghế trên sơ đồ, rồi bấm tên ngôn ngữ.');
   const hl=document.createElement('button'); hl.type='button'; hl.className='lhlink';
-  hl.textContent = zh?'▶ 一步一步看說明':'▶ Xem cách dùng từng bước'; hl.onclick=()=>window.LANGHELP&&LANGHELP();
+  hl.textContent = zh?'▶ 一步一步看說明':kmText('▶ Xem cách dùng từng bước'); hl.onclick=()=>window.LANGHELP&&LANGHELP();
   note.appendChild(document.createTextNode(' ')); note.appendChild(hl);
   foot.append(bs,note); box.appendChild(foot);
 }
@@ -1767,10 +1776,10 @@ function seatMismatch(p){                         // ghế có ngôn ngữ mà n
 }
 function mismatchMsg(p){
   const sl=seatMismatch(p); if(!sl) return '';
-  const zh=S.lang==='zh', who=p.name||(zh?'此人':'Người này');
+  const zh=S.lang==='zh', who=p.name||(zh?'此人':kmText('Người này'));
   return langKey(p.interp)
-    ? (zh?`${p.seat} 號是「${sl}」翻譯座，${who} 的翻譯是「${p.interp.trim()}」。`:`Ghế ${p.seat} dành cho dịch ${sl}, nhưng ${who} cần dịch ${p.interp.trim()}.`)
-    : (zh?`${p.seat} 號是「${sl}」翻譯座，${who} 未填翻譯。`:`Ghế ${p.seat} dành cho dịch ${sl}, nhưng ${who} không có phiên dịch.`);
+    ? (zh?`${p.seat} 號是「${sl}」翻譯座，${who} 的翻譯是「${p.interp.trim()}」。`:kmMsg("Ghế # dành cho dịch #, nhưng # cần dịch #.", p.seat, sl, who, p.interp.trim()))
+    : (zh?`${p.seat} 號是「${sl}」翻譯座，${who} 未填翻譯。`:kmMsg("Ghế # dành cho dịch #, nhưng # không có phiên dịch.", p.seat, sl, who));
 }
 function rangeText(nums){                         // 1,2,3,5 -> 1–3, 5
   nums=[...nums].sort((a,b)=>a-b); const out=[];
@@ -1920,22 +1929,32 @@ const I18N={
  'Chỉ những ô đang chọn mới bị ép. Ô đã ép có chấm nhỏ ở góc, chấm này không in ra.':
    '僅所選格子會被壓扁。已壓扁的格子角上有小圓點，該點不會列印。'
 };
-function L(t){ return (S.lang==='zh' && I18N[t]) ? I18N[t] : t; }
+function kmText(t){ return S.lang==='km' && Object.hasOwn(KM,t) ? KM[t] : t; }
+function kmMsg(t,...values){ let i=0; return kmText(t).replace(/#/g,()=>String(values[i++])); }
+function L(t){ return (S.lang==='zh' && I18N[t]) ? I18N[t] : kmText(t); }
 const TRANS_SEL='.papernote,.rdhint,#tabs button,.grp>h2,.blk>h3,#bSet .lb,.row>label,.row>label>span,.pane .btn,.unit,.seg button,#toolbar .btn,'+
   '#pdfbox h3,#pdfbox li .tx,#pdfhow summary .tx,#pdfbox .btn,#pdfguides span,#paper option,#sheetSize option,dl.keys dt,dl.keys dd,.note,'+
   '#klPreset option,#klTitleAlign option,#klCellStyle option,#klInk option,#klTextColor option,#klAlignH option,#klAlignV option,'+
-  '#setbox .btn,#sethead h3';
+  '#setbox .btn,#sethead h3,#pdfmapopts .pt,#pdfmapopts label,#pdfmapopts label span,#pdfmapopts .hint';
 function applyLang(){
-  document.documentElement.lang = S.lang==='zh' ? 'zh-Hant' : 'vi';
+  document.documentElement.lang = S.lang==='zh' ? 'zh-Hant' : S.lang;
+  document.querySelectorAll('[title],[aria-label]').forEach(el=>{
+    if(el.closest('#regtable,#mapview,#page,#sheets,#filelist')) return;
+    for(const attr of ['title','aria-label']){
+      const key=attr==='title'?'viTitle':'viAria';
+      if(!el.dataset[key] && Object.hasOwn(KM,el.getAttribute(attr))) el.dataset[key]=el.getAttribute(attr);
+      if(el.dataset[key]) el.setAttribute(attr,L(el.dataset[key]));
+    }
+  });
   document.querySelectorAll(TRANS_SEL).forEach(el=>{
     if(el.children.length) return;
     if(el.closest('#headlist')||el.closest('#lang')) return;
     if(el.dataset.vi===undefined) el.dataset.vi=el.textContent.trim();
     el.textContent=L(el.dataset.vi);
   });
-  { const ta=$('#regpaste'); if(ta) ta.placeholder=S.lang==='zh'?'從 Excel 或 Google Sheet 貼上表格（含標題列）':'Dán bảng từ Excel hoặc Google Sheet, gồm cả dòng tiêu đề'; }
+  { const ta=$('#regpaste'); if(ta) ta.placeholder=S.lang==='zh'?'從 Excel 或 Google Sheet 貼上表格（含標題列）':kmText('Dán bảng từ Excel hoặc Google Sheet, gồm cả dòng tiêu đề'); }
   { const vb=document.querySelector('#viewseg button[data-view=print]');   // tab thứ 3: tên riêng, không lẫn với 'Danh sách' khác
-    if(vb){ vb.dataset.vi='Danh sách'; vb.textContent=S.lang==='zh'?'清書表格':'Danh sách'; } }
+    if(vb){ vb.dataset.vi='Danh sách'; vb.textContent=S.lang==='zh'?'清書表格':kmText('Danh sách'); } }
   setPanel(document.body.classList.contains('nopanel'),false);
   paintRegZoom(); paintFileMenu();
   if(window.gsRelang) window.gsRelang();
@@ -2055,7 +2074,7 @@ function tooTight(cps){                         // thử một số cột khác 
 }
 function buildCells(){
   const g=geom();
-  if(g.rcols<5) return {g,cells:[],err:'Không đủ chỗ cho danh sách. Giảm số cột tiêu đề hoặc tăng số cột trong các khoảng.'};
+  if(g.rcols<5) return {g,cells:[],err:kmText('Không đủ chỗ cho danh sách. Giảm số cột tiêu đề hoặc tăng số cột trong các khoảng.')};
   const b=bandPlan(g);
   const RAW=[S.qian.length,S.kun.length,S.qian.length+S.kun.length].map(daxie);
   const nNum=Math.max(...RAW.map(t=>[...t].length));
@@ -2068,13 +2087,20 @@ function buildCells(){
   const v=vmetrics(g,b,nNum+1.5);
   const U=g.U, cells=[];
 
+  const lead=S.header.slice(0,g.hIdx.length).findIndex(t=>/^\s*領\s*班/u.test(t||''));
+  const indent=lead>=0?lead+1:S.indentFrom;
+  const field=$('#indentFrom');
+  if(field.disabled!== (lead>=0) || lead>=0) field.value=indent;
+  field.disabled=lead>=0;
+  field.parentElement.querySelectorAll('.stepper button').forEach(btn=>btn.disabled=field.disabled);
+  field.title=lead<0?'':S.lang==='km'?'ចូលបន្ទាត់ស្វ័យប្រវត្តិចាប់ពី 領班':S.lang==='zh'?'自領班欄起自動縮排半字':'Tự động thụt nửa chữ từ cột 領班';
   for(let i=0;i<g.hIdx.length;i++){
     const c=g.C[g.hIdx[i]];
-    const top=g.cTop+((S.indentFrom>0 && (i+1)>=S.indentFrom)?0.5*c.w:0);
+    const top=g.cTop+((indent>0 && (i+1)>=indent)?0.5*U:0);
     const val=S.header[i]||'';
     const ph=(!val && i<2);                    // chưa nhập thì hiện chữ gợi ý, xếp sát nhau
     cells.push({t:'hdr',slot:'h'+i,x:c.x,y:top,w:c.w,h:g.cBot-top,
-                text: ph?PH[i]:val, ph, just: i<2 && !!val});
+                text: ph?PH[i]:val, ph, just: i<2 && !!val && (lead<0||i<lead)});
   }
 
   const ys=[]; let y=g.cTop+(0.5+v.offset)*U;
@@ -2134,9 +2160,9 @@ function buildCells(){
   let err='';
   if(v.squeezed||g.missing>0){
     const ok=[5,7,9].filter(c=>c!==+S.cps && !tooTight(c));
-    const goi = ok.length ? `Hãy chọn ${ok.join(' hoặc ')} cột mỗi khoảng.`
-                          : 'Hãy bớt người, bớt cột tiêu đề, hoặc đổi khổ giấy lớn hơn.';
-    err = (g.missing>0 ? `Thiếu chỗ cho ${g.missing} cột tiêu đề. ` : 'Chữ không vừa khung lề nên đã bị ép nhỏ lại. ') + goi;
+    const goi = ok.length ? kmMsg("Hãy chọn # cột mỗi khoảng.", ok.join(' hoặc '))
+                          : kmText('Hãy bớt người, bớt cột tiêu đề, hoặc đổi khổ giấy lớn hơn.');
+    err = (g.missing>0 ? kmMsg("Thiếu chỗ cho # cột tiêu đề. ", g.missing) : kmText('Chữ không vừa khung lề nên đã bị ép nhỏ lại. ')) + goi;
   }
   return {g,b,v,ys,cells,err};
 }
@@ -2147,14 +2173,14 @@ let LAST=null, zoom=1;
 
 const isViet = t => /[A-Za-z]/.test(t||'');
 const isLatinCh = c => /[A-Za-z\u00C0-\u1EF9]/.test(c);
-function measureF(t,fsMm,family){ mc.font=(fsMm*MM)+'px '+family; return mc.measureText(t).width/MM; }
+function measureF(t,fsMm,family){ mc.font=(fsMm*MM)+'px KhmerSiemreap, '+family; return mc.measureText(t).width/MM; }
 
 /* canh đều hai đầu rồi rải đều */
 /* tách chuỗi thành khúc: mỗi chữ Hán một khúc, mỗi cụm chữ Việt liền nhau một khúc */
 function tokenize(text){
   const out=[]; let buf='';
   for(const ch of [...(text||'')]){
-    if(isLatinCh(ch) || (buf && /[\s'’.,\-]/.test(ch))) buf+=ch;
+    if(isLatinCh(ch) || /[ក-៿᧠-᧿]/u.test(ch) || (buf && /[\u200B-\u200D\s'’.,\-]/.test(ch))) buf+=ch;
     else { if(buf){out.push({t:'vi',s:buf}); buf='';} out.push({t:'cjk',s:ch}); }
   }
   if(buf) out.push({t:'vi',s:buf});
@@ -2202,7 +2228,7 @@ function putMixed(el,text,w,h,mode,unit,cw,upper,isName){
       const sp=document.createElement('span');
       sp.className='line'; sp.textContent=t.s;
       sp.style.fontSize=fsVi+'mm';
-      sp.style.fontFamily=S.fontVi;
+      sp.style.fontFamily='KhmerSiemreap, '+S.fontVi;
       const sx=nat[i]>0?(len[i]/(nat[i]*viScale)):1;
       sp.style.transform=`translate(-50%,-50%) rotate(90deg) scaleX(${sx.toFixed(4)})`;
       box.appendChild(sp); el.appendChild(box);
@@ -2246,7 +2272,7 @@ function putViSpread(el,s,h,fs){
     const sp=document.createElement('span');
     sp.className='line'; sp.textContent=wd.s;
     sp.style.fontSize=fs+'mm';
-    sp.style.fontFamily=S.fontVi;
+    sp.style.fontFamily='KhmerSiemreap, '+S.fontVi;
     sp.style.transform='translate(-50%,-50%) rotate(90deg)';
     box.appendChild(sp); el.appendChild(box);
     y+=wd.w+gap;
@@ -2309,7 +2335,7 @@ function render(){
   document.body.classList.toggle('fills',S.fills);
   document.body.classList.toggle('printguides',S.printGuides);
   page.style.width=S.pw+'mm'; page.style.height=S.ph+'mm';
-  page.style.fontFamily=S.fontZh;
+  page.style.fontFamily='KhmerSiemreap, '+S.fontZh;
   const FOLDS=[1,2,3,4].map(i=>i*S.pw/5);
   page.innerHTML='';
 
@@ -2336,7 +2362,7 @@ function render(){
         const key=(i===R.b.nQ-1)?'gapOut':'gapIn';
         const ln=document.createElement('div'); ln.className='gapline';
         ln.style.top=y+'mm';
-        ln.title = key==='gapOut' ? 'Cách giữa nhóm nam và nhóm nữ' : 'Cách giữa các hàng cùng nhóm';
+        ln.title = key==='gapOut' ? kmText('Cách giữa nhóm nam và nhóm nữ') : kmText('Cách giữa các hàng cùng nhóm');
         ln.addEventListener('mousedown',ev=>dragGap(ev,key,g.U));
         page.appendChild(ln);
       }
@@ -2402,7 +2428,7 @@ function render(){
   if(S.splitPrint){
     const cut=cutX(), half=Math.max(cut,S.pw-cut);
     if(half>S.sheetW+0.01 || S.ph>S.sheetH+0.01){
-      const msg=`Nửa trang ${half.toFixed(1)} × ${S.ph} mm không lọt khổ ${S.sheetW} × ${S.sheetH} mm. Hãy chọn khổ mỗi tờ lớn hơn.`;
+      const msg=kmMsg("Nửa trang # × # mm không lọt khổ # × # mm. Hãy chọn khổ mỗi tờ lớn hơn.", half.toFixed(1), S.ph, S.sheetW, S.sheetH);
       $('#pagewarn').textContent=msg; $('#pagewarn').classList.add('on');
     }
   }
@@ -2432,8 +2458,8 @@ function buildSheets(){
   if(!S.splitPrint) return;
   const cut=cutX();
   const zhUI=S.lang==='zh';
-  const parts=[{x:cut,w:S.pw-cut,tag:zhUI?'第一張 · 右半':'Tờ 1 · nửa phải'},
-               {x:0,  w:cut,      tag:zhUI?'第二張 · 左半':'Tờ 2 · nửa trái'}];
+  const parts=[{x:cut,w:S.pw-cut,tag:zhUI?'第一張 · 右半':kmText('Tờ 1 · nửa phải')},
+               {x:0,  w:cut,      tag:zhUI?'第二張 · 左半':kmText('Tờ 2 · nửa trái')}];
   for(const p of parts){
     const sh=document.createElement('div'); sh.className='sheet';
     sh.style.cssText=`width:${S.sheetW}mm;height:${S.sheetH}mm`;
@@ -2477,7 +2503,7 @@ function dragGap(e,key,U){                    // kéo để đổi khoảng các
 function mkHandle(dir,which,pos){
   const el=document.createElement('div');
   el.className='mhandle '+dir;
-  el.title = {right:'Lề phải',left:'Lề trái',top:'Lề trên',bottom:'Lề dưới'}[which];
+  el.title = {right:kmText('Lề phải'),left:kmText('Lề trái'),top:kmText('Lề trên'),bottom:kmText('Lề dưới')}[which];
   if(dir==='v') el.style.left=pos+'mm'; else el.style.top=pos+'mm';
   el.addEventListener('mousedown',e=>dragMargin(which,e));
   page.appendChild(el);
@@ -2782,7 +2808,7 @@ function fontOptions(sel,builtin,current){
     sel.appendChild(o);
   };
   builtin.forEach(([l,v])=>add(l,v));
-  userFonts.forEach(n=>add(n+(S.lang==='zh'?'（已載入）':' (đã nạp)'),JSON.stringify(n)));
+  userFonts.forEach(n=>add(n+(S.lang==='zh'?'（已載入）':kmText(' (đã nạp)')),JSON.stringify(n)));
   sel.value=current;
   if(sel.value!==current) sel.value=builtin[0][1];
   sel.style.fontFamily=sel.value;
@@ -2827,7 +2853,7 @@ function refreshFonts(){
   fontOptions($('#fontVi'),BUILTIN_VI,S.fontVi);
   { const sb=$('#fontZhBold'), zh=S.lang==='zh';
     sb.innerHTML='';
-    const o0=document.createElement('option'); o0.value=''; o0.textContent=zh?'不使用':'Không dùng';
+    const o0=document.createElement('option'); o0.value=''; o0.textContent=zh?'不使用':kmText('Không dùng');
     sb.appendChild(o0);
     userFonts.forEach(n=>{ const o=document.createElement('option');
       o.value=JSON.stringify(n); o.textContent=n; sb.appendChild(o); });
@@ -2873,7 +2899,7 @@ async function keepFont(name,buf){
 }
 async function dropFont(name){
   if(repoFonts.includes(name)) return;
-  if(!askSure('Bỏ font '+name+' khỏi danh sách đã nạp?','確定移除字型 '+name+'？')) return;
+  if(!askSure(kmText('Bỏ font ')+name+kmText(' khỏi danh sách đã nạp?'),'確定移除字型 '+name+'？')) return;
   const i=userFonts.indexOf(name); if(i>=0) userFonts.splice(i,1);
   delete userFontBufs[name];
   const tag=JSON.stringify(name);
@@ -3050,7 +3076,7 @@ function showPane(id){
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===id));
 }
 function paneOf(v){ return {reg:'p-reg',map:'p-room',print:'p-page'}[v]; }
-$('#lang').addEventListener('change',()=>{ S.lang=$('#lang').value; applyLang(); });
+$('#lang').addEventListener('change',()=>{ S.lang=$('#lang').value; try{ localStorage.setItem('ui.language',S.lang); }catch(e){} applyLang(); });
 document.querySelectorAll('#tabs button').forEach(b=>{ b.setAttribute('role','tab'); b.onclick=()=>showPane(b.dataset.p); });
 
 function buildHeadList(){
@@ -3061,7 +3087,7 @@ function buildHeadList(){
     const lb=document.createElement('label');
     lb.textContent = zh
       ? (i===0?'第一欄 · 時間':(i===1?'第二欄 · 地點':'第 '+(i+1)+' 欄'))
-      : (i===0?'Cột 1 · thời gian':(i===1?'Cột 2 · địa điểm':'Cột '+(i+1)));
+      : (i===0?kmText('Cột 1 · thời gian'):(i===1?kmText('Cột 2 · địa điểm'):kmText('Cột ')+(i+1)));
     lb.style.flex='0 0 96px'; lb.style.fontSize='12px';
     const inp=document.createElement('input'); inp.type='text'; inp.style.flex='1'; inp.style.minWidth='0';
     inp.value=S.header[i]||''; inp.spellcheck=false;
@@ -3069,7 +3095,7 @@ function buildHeadList(){
     inp.addEventListener('input',()=>{S.header[i]=inp.value;render();});
     inp.addEventListener('focus',()=>selectOnly('h'+i));
     const del=document.createElement('button'); del.type='button'; del.className='hdel'; del.textContent='×';
-    del.title = zh ? '刪除此欄' : 'Xoá cột này';
+    del.title = zh ? '刪除此欄' : kmText('Xoá cột này');
     del.disabled = n<=2;                         // tối thiểu 2 cột
     del.onclick=()=>deleteHeadCol(i);
     wrap.append(lb,inp,del); box.appendChild(wrap);
@@ -3117,8 +3143,8 @@ function insertHeadCol(i){                      // thêm một cột trống nga
     const c=page.querySelector('.cell.slot[data-slot="h'+i+'"]');
     if(!c){ bar.classList.remove('on'); return; }
     const zh=S.lang==='zh', n=Math.max(2,+S.headerCols||2);
-    bAdd.textContent=zh?'＋ 加一欄':'+ Thêm cột'; bAdd.title=zh?'在這一欄後面加一個空欄':'Thêm một cột trống ngay sau cột này';
-    bDel.textContent=zh?'× 刪除此欄':'× Xoá cột'; bDel.title=zh?'刪除這一欄（可按 Ctrl+Z 復原）':'Xoá cột này (bấm Ctrl+Z để lấy lại)';
+    bAdd.textContent=zh?'＋ 加一欄':kmText('+ Thêm cột'); bAdd.title=zh?'在這一欄後面加一個空欄':kmText('Thêm một cột trống ngay sau cột này');
+    bDel.textContent=zh?'× 刪除此欄':kmText('× Xoá cột'); bDel.title=zh?'刪除這一欄（可按 Ctrl+Z 復原）':kmText('Xoá cột này (bấm Ctrl+Z để lấy lại)');
     bAdd.disabled=n>=42; bDel.disabled=n<=2;
     bar.classList.add('on');
     const r=c.getBoundingClientRect(), w=bar.offsetWidth, h=bar.offsetHeight;
@@ -3156,23 +3182,24 @@ function statsData(){
 function statsHTML(){
   const {list,tot}=statsData(), zh=S.lang==='zh';
   const c=n=>n?String(n):'–';
-  const body=list.map(r=>`<tr><td>${esc(r.g||(zh?'（未填）':'(chưa ghi)'))}</td><td class="n">${c(r.m)}</td><td class="n">${c(r.f)}</td><td class="n">${c(r.m+r.f)}</td></tr>`).join('');
-  return `<div class="stattitle">班員統計表</div>
-    <table class="stattable"><thead><tr><th>理經(代號)</th><th>乾道</th><th>坤道</th><th>小計</th></tr></thead>
-    <tbody>${body||`<tr><td colspan="4" style="color:var(--sub)">${zh?'尚無已掛號的學員':'Chưa có học viên nào có số báo danh'}</td></tr>`}
-    <tr class="total"><td>總計</td><td class="n">${tot.m}</td><td class="n">${tot.f}</td><td class="n">${tot.m+tot.f}</td></tr></tbody></table>`;
+  const body=list.map(r=>`<tr><td>${esc(r.g||(zh?'（未填）':kmText('(chưa ghi)')))}</td><td class="n">${c(r.m)}</td><td class="n">${c(r.f)}</td><td class="n">${c(r.m+r.f)}</td></tr>`).join('');
+  const km=S.lang==='km';
+  return `<div class="stattitle">${km?'ស្ថិតិសិស្សតាមថ្នាក់':'班員統計表'}</div>
+    <table class="stattable"><thead><tr>${km?'<th>គ្រូបន្ទុក</th><th>បុរស</th><th>ស្ត្រី</th><th>សរុប</th>':'<th>理經(代號)</th><th>乾道</th><th>坤道</th><th>小計</th>'}</tr></thead>
+    <tbody>${body||`<tr><td colspan="4" style="color:var(--sub)">${zh?'尚無已掛號的學員':kmText('Chưa có học viên nào có số báo danh')}</td></tr>`}
+    <tr class="total"><td>${km?'សរុបរួម':'總計'}</td><td class="n">${tot.m}</td><td class="n">${tot.f}</td><td class="n">${tot.m+tot.f}</td></tr></tbody></table>`;
 }
 function openStats(){
   const zh=S.lang==='zh';
   $('#statsheet').innerHTML=statsHTML();
-  $('#statorder summary').textContent = zh?'理經排列順序':'Thứ tự sắp xếp GVCN';
+  $('#statorder summary').textContent = zh?'理經排列順序':kmText('Thứ tự sắp xếp GVCN');
   $('#statorderta').value=gvcnOrder().join('\n');
   $('#statordernote').textContent = zh ? '每行一個代號。不在清單中的代號排在後面，依名冊出現順序。'
-    : 'Mỗi dòng một GVCN. GVCN không có trong danh sách sẽ xếp sau cùng, theo thứ tự xuất hiện trong danh sách ghi danh.';
-  $('#statCopy').textContent = zh?'複製到 Excel':'Chép sang Excel';
-  $('#statXls').textContent = zh?'匯出 Excel':'Xuất Excel';
-  $('#statClose').textContent = zh?'關閉':'Đóng';
-  $('#statPrint').textContent = zh?'列印 / 存成 PDF':'In / Lưu PDF';
+    : kmText('Mỗi dòng một GVCN. GVCN không có trong danh sách sẽ xếp sau cùng, theo thứ tự xuất hiện trong danh sách ghi danh.');
+  $('#statCopy').textContent = zh?'複製到 Excel':kmText('Chép sang Excel');
+  $('#statXls').textContent = zh?'匯出 Excel':kmText('Xuất Excel');
+  $('#statClose').textContent = zh?'關閉':kmText('Đóng');
+  $('#statPrint').textContent = zh?'列印 / 存成 PDF':kmText('In / Lưu PDF');
   $('#statmask').classList.add('on');
 }
 $('#bStats').onclick=openStats;
@@ -3219,7 +3246,7 @@ function showCopyFallback(text){                  // không chép tự động �
     $('#statbox .btnrow').before(wrap);
   }
   wrap.querySelector('p').textContent = zh ? '瀏覽器不允許自動複製。已全選下方內容，請按「拷貝」或 ⌘C。'
-    : 'Trình duyệt không cho chép tự động. Nội dung bên dưới đã được chọn sẵn, hãy bấm "Chép"/"Copy" hoặc ⌘C.';
+    : kmText('Trình duyệt không cho chép tự động. Nội dung bên dưới đã được chọn sẵn, hãy bấm "Chép"/"Copy" hoặc ⌘C.');
   const ta=wrap.querySelector('textarea'); ta.value=text;
   ta.focus(); ta.setSelectionRange(0,text.length);
 }
@@ -3286,7 +3313,7 @@ $('#statXls').onclick=()=>{                    // khung, chữ 標楷體, dòng 
   const z=n=>n?n:'–';
   addRow(['班　員　統　計　表','','',''],1,40);
   addRow(['理經(代號)','乾道','坤道','小計'],4,30);
-  list.forEach(r=>addRow([r.g||(zh?'（未填）':'(chưa ghi)'), z(r.m), z(r.f), z(r.m+r.f)],2,30));
+  list.forEach(r=>addRow([r.g||(zh?'（未填）':kmText('(chưa ghi)')), z(r.m), z(r.f), z(r.m+r.f)],2,30));
   addRow(['總計',tot.m,tot.f,tot.m+tot.f],3,32);
   const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
@@ -3325,7 +3352,7 @@ $('#statXls').onclick=()=>{                    // khung, chữ 標楷體, dòng 
 $('#statCopy').onclick=()=>{
   const {list,tot}=statsData(), zh=S.lang==='zh';
   const rows=[['理經(代號)','乾道','坤道','小計']]
-    .concat(list.map(r=>[r.g||(zh?'（未填）':'(chưa ghi)'), r.m||'–', r.f||'–', (r.m+r.f)||'–']))
+    .concat(list.map(r=>[r.g||(zh?'（未填）':kmText('(chưa ghi)')), r.m||'–', r.f||'–', (r.m+r.f)||'–']))
     .concat([['總計',tot.m,tot.f,tot.m+tot.f]]);
   const txt='班員統計表\n'+rows.map(r=>r.join('\t')).join('\n');
   const html='<table border="1"><tr><td colspan="4"><b>班員統計表</b></td></tr>'+
@@ -3333,7 +3360,7 @@ $('#statCopy').onclick=()=>{
       return (i===0||i===rows.length-1)?`<td><b>${t}</b></td>`:`<td>${t}</td>`; }).join('')+'</tr>').join('')+'</table>';
   const old=$('#statcopybox'); if(old) old.remove();
   copyRich(txt,html).then(ok=>{
-    if(ok) toast(zh?'已複製，可直接貼到 Excel。':'Đã chép, dán thẳng vào Excel được.');
+    if(ok) toast(zh?'已複製，可直接貼到 Excel。':kmText('Đã chép, dán thẳng vào Excel được.'));
     else showCopyFallback(txt);
   });
 };
@@ -3342,17 +3369,17 @@ function registrationData(zh){
   const hasTeam=S.people.some(q=>(q.team||'').trim());   // chưa dùng tới thì khỏi in cho đỡ chật
   const hasNote=S.people.some(q=>(q.note||'').trim());
   const H = zh ? ['座號','姓名','性別','經理代號','翻譯','教材','電話']
-               : ['Số ghế','Họ tên','Giới tính','GVCN','Phiên dịch','Tài liệu','Điện thoại'];
-  if(hasTeam) H.push(zh?'組別':'Tổ');
-  if(hasNote) H.push(zh?'備註':'Ghi chú');
+               : [kmText('Số ghế'),kmText('Họ tên'),kmText('Giới tính'),kmText('GVCN'),kmText('Phiên dịch'),kmText('Tài liệu'),kmText('Điện thoại')];
+  if(hasTeam) H.push(zh?'組別':kmText('Tổ'));
+  if(hasNote) H.push(zh?'備註':kmText('Ghi chú'));
   const rows=S.people.map(q=>{
-    const row=[q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':'Nam'):q.sex==='f'?(zh?'坤':'Nữ'):''),
+    const row=[q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':kmText('Nam')):q.sex==='f'?(zh?'坤':kmText('Nữ')):''),
      q.gvcn||'', q.interp||'', q.doc||'', q.ph?String(q.ph):''];
     if(hasTeam) row.push(q.team||'');
     if(hasNote) row.push(q.note||'');
     return row;
   });
-  return {headers:H,rows,hasTeam,hasNote,zh};
+  return {headers:H,rows,hasTeam,hasNote,zh,km:S.lang==='km'};
 }
 
 function fitForPrint(){                       // dựng riêng một vùng in cho sơ đồ và danh sách
@@ -3437,23 +3464,23 @@ const pdfmask=$('#pdfmask');
 function openPdf(){
   const zh=S.lang==='zh';
   $('#printGuides').checked=S.printGuides;
-  $('#pdfDl').textContent=zh?'下載向量 PDF':'Tải PDF vector';
+  $('#pdfDl').textContent=zh?'下載向量 PDF':kmText('Tải PDF vector');
   $('#pdfguides').style.display = S.view==='print' ? 'flex' : 'none';
   $('#pdfmapopts').style.display = S.view==='map' ? 'block' : 'none';
   $('#pdfDl').style.display = ['print','map','reg'].includes(S.view) ? '' : 'none';
   $('#pdfRegInfo').hidden=S.view!=='reg';
   if(S.view==='reg') $('#pdfRegInfo').textContent=zh
     ? `匯出全部 ${S.people.length} 筆，依輸入順序自動分成 A4 直式頁面。`
-    : `Xuất toàn bộ ${S.people.length} dòng theo thứ tự nhập, tự chia trang A4 dọc.`;
+    : kmMsg("Xuất toàn bộ # dòng theo thứ tự nhập, tự chia trang A4 dọc.", S.people.length);
   if(S.view==='map' && window.PMPREV) PMPREV(null);
   $('#pdfsizeline').innerHTML =
-    (S.lang==='zh'?'紙張尺寸請選 ':'Khổ giấy để ')+'<b id="pdfsize"></b>';
-  if(S.view==='klu'&&S.kl){ $('#pdfsize').textContent = `${S.kl.pw} × ${S.kl.ph} mm`; }
-  else if(S.view!=='print'){ $('#pdfsize').textContent = S.lang==='zh'?'A4 直式':'A4 dọc'; }
+    (S.lang==='zh'?'紙張尺寸請選 ':kmText('Khổ giấy để '))+'<b id="pdfsize"></b>';
+  if(S.view==='klu'&&S.kl){ $('#pdfsize').textContent = kmMsg("# × # mm", S.kl.pw, S.kl.ph); }
+  else if(S.view!=='print'){ $('#pdfsize').textContent = S.lang==='zh'?'A4 直式':kmText('A4 dọc'); }
   else if(S.splitPrint){ $('#pdfsize').textContent = S.sheetW+' × '+S.sheetH+' mm'; }
   else $('#pdfsize').textContent =
-    ({'353x250':'B4 ngang','250x176':'B5 ngang','297x210':'A4 ngang','420x297':'A3 ngang'})[`${S.pw}x${S.ph}`]
-    || `${S.pw} × ${S.ph} mm`;
+    ({'353x250':kmText('B4 ngang'),'250x176':kmText('B5 ngang'),'297x210':kmText('A4 ngang'),'420x297':kmText('A3 ngang')})[`${S.pw}x${S.ph}`]
+    || kmMsg("# × # mm", S.pw, S.ph);
   pdfmask.classList.add('on');
 }
 $('#bPrint').onclick=openPdf;
@@ -3478,10 +3505,10 @@ async function downloadPdf(){
   if(!['print','map','reg'].includes(S.view)) return;
   const registration=S.view==='reg'?registrationData(zh):null;
   if(registration && !registration.rows.length){
-    toast(zh?'沒有可匯出的資料。':'Không có dòng nào để xuất.');
+    toast(zh?'沒有可匯出的資料。':kmText('Không có dòng nào để xuất.'));
     return;
   }
-  btn.disabled=true; btn.textContent=zh?'正在產生 PDF…':'Đang tạo PDF…';
+  btn.disabled=true; btn.textContent=zh?'正在產生 PDF…':kmText('Đang tạo PDF…');
   const box=document.createElement('div'); box.className='pdfrender'+(S.printGuides?' guides':'');
   box.setAttribute('translate','no');
   const view=S.view;
@@ -3490,7 +3517,7 @@ async function downloadPdf(){
       loadLib('lib/pdf-lib.min.js',()=>!!window.PDFLib),
       loadLib('lib/fontkit.umd.min.js',()=>!!window.fontkit)
     ]);
-    const {exportRoster,exportMap,exportRegistration}=await import('./lib/roster-pdf.js?v=3');
+    const {exportRoster,exportMap,exportRegistration}=await import('./lib/roster-pdf.js?v=4');
     await document.fonts.ready;
     if(S.view!==view) return;
     if(registration){
@@ -3501,7 +3528,7 @@ async function downloadPdf(){
       if(!LAST.cells.length) throw Error('Empty layout');
       const cut=cutX();
       if(S.splitPrint && (Math.max(cut,S.pw-cut)>S.sheetW+0.01 || S.ph>S.sheetH+0.01)){
-        toast(zh?'紙張太小，請選較大尺寸。':'Khổ giấy quá nhỏ. Hãy chọn khổ mỗi tờ lớn hơn.');
+        toast(zh?'紙張太小，請選較大尺寸。':kmText('Khổ giấy quá nhỏ. Hãy chọn khổ mỗi tờ lớn hơn.'));
         return;
       }
       const copy=page.cloneNode(true);
@@ -3530,8 +3557,8 @@ async function downloadPdf(){
   }catch(e){
     console.error(e);
     if(e.missingChar){
-      toast(zh?`字型缺少「${e.missingChar}」，請改用列印視窗。`:`Font thiếu chữ “${e.missingChar}”. Hãy dùng “Mở hộp thoại in”.`);
-    }else toast(zh?'無法產生 PDF，請改用「開啟列印視窗」。':'Chưa tạo được PDF. Hãy dùng nút "Mở hộp thoại in".');
+      toast(zh?`字型缺少「${e.missingChar}」，請改用列印視窗。`:kmMsg("Font thiếu chữ “#”. Hãy dùng “Mở hộp thoại in”.", e.missingChar));
+    }else toast(zh?'無法產生 PDF，請改用「開啟列印視窗」。':kmText('Chưa tạo được PDF. Hãy dùng nút "Mở hộp thoại in".'));
   }finally{
     box.remove();
     btn.disabled=false; btn.textContent=lab;
@@ -3595,12 +3622,12 @@ async function pickDir(){
 }
 function paintFileMenu(){
   const zh=S.lang==='zh';
-  const c=$('#fcur'); if(c) c.textContent = curFile ? (zh?'目前：':'Đang mở: ')+curFile : window.drvName ? (zh?'Drive：':'Drive: ')+window.drvName : '';
+  const c=$('#fcur'); if(c) c.textContent = curFile ? (zh?'目前：':kmText('Đang mở: '))+curFile : window.drvName ? (zh?'Drive：':'Drive: ')+window.drvName : '';
   const sa=$('#bSaveAs'); if(sa) sa.style.display = fsOK ? '' : 'none';
-  const pd=$('#fPickDir'); if(pd) pd.textContent = zh?'更換資料夾…':'Đổi thư mục…';
-  const lc=$('#fLocal');   if(lc) lc.textContent = zh?'從電腦開啟…':'Mở từ máy…';
-  const cc=$('#fCancel');  if(cc) cc.textContent = zh?'關閉':'Đóng';
-  const tt=$('#ftitle');   if(tt) tt.textContent = zh?'開啟已儲存的工作檔':'Mở phiên đã lưu';
+  const pd=$('#fPickDir'); if(pd) pd.textContent = zh?'更換資料夾…':kmText('Đổi thư mục…');
+  const lc=$('#fLocal');   if(lc) lc.textContent = zh?'從電腦開啟…':kmText('Mở từ máy…');
+  const cc=$('#fCancel');  if(cc) cc.textContent = zh?'關閉':kmText('Đóng');
+  const tt=$('#ftitle');   if(tt) tt.textContent = zh?'開啟已儲存的工作檔':kmText('Mở phiên đã lưu');
 }
 const fmask=$('#fmask');
 const fmtT=ms=>{
@@ -3624,13 +3651,13 @@ async function showFileList(){
   const zh=S.lang==='zh';
   paintFileMenu();
   const box=$('#flist'); box.innerHTML='';
-  $('#fdir').textContent = dirH ? (zh?'資料夾：':'Thư mục: ')+dirH.name : '';
+  $('#fdir').textContent = dirH ? (zh?'資料夾：':kmText('Thư mục: '))+dirH.name : '';
   fmask.classList.add('on');
   const arr=await listJson();
   box.innerHTML='';
   if(!arr.length){
     const p=document.createElement('p'); p.className='fnone';
-    p.textContent = zh?'這個資料夾還沒有 .json 工作檔。':'Thư mục này chưa có tệp .json nào.';
+    p.textContent = zh?'這個資料夾還沒有 .json 工作檔。':kmText('Thư mục này chưa có tệp .json nào.');
     box.appendChild(p); return;
   }
   arr.forEach(en=>{
@@ -3640,13 +3667,13 @@ async function showFileList(){
     row.append(n,t);
     row.onclick=ev=>{ if(ev.target.classList.contains('fdel')) return; openEntry(en); };
     const del=document.createElement('button'); del.className='fdel'; del.textContent='×';
-    del.title = zh?'刪除這個檔案':'Xoá tệp này';
+    del.title = zh?'刪除這個檔案':kmText('Xoá tệp này');
     del.onclick=async ev=>{
       ev.stopPropagation();
-      if(!askSure(`Xoá tệp ${en.name}?`,`確定刪除 ${en.name}？`)) return;
+      if(!askSure(kmMsg("Xoá tệp #?", en.name),`確定刪除 ${en.name}？`)) return;
       try{ await dirH.removeEntry(en.name); if(curFile===en.name) curFile='';
         paintFileMenu(); showFileList();
-      }catch(e){ toast(zh?'刪不掉這個檔案。':'Không xoá được tệp này.'); }
+      }catch(e){ toast(zh?'刪不掉這個檔案。':kmText('Không xoá được tệp này.')); }
     };
     row.appendChild(del);
     box.appendChild(row);
@@ -3659,8 +3686,8 @@ async function openEntry(en){
     applySession(d);
     curFile=en.name; paintFileMenu();
     fmask.classList.remove('on');
-    toast((zh?'已開啟 ':'Đã mở ')+en.name);
-  }catch(e){ alert(zh?'這個檔案讀不出來。':'Tệp không đọc được.'); }
+    toast((zh?'已開啟 ':kmText('Đã mở '))+en.name);
+  }catch(e){ alert(zh?'這個檔案讀不出來。':kmText('Tệp không đọc được.')); }
 }
 async function saveTo(name){
   const zh=S.lang==='zh';
@@ -3669,8 +3696,8 @@ async function saveTo(name){
     const w=await h.createWritable();
     await w.write(JSON.stringify(S,null,2)); await w.close();
     curFile=name; paintFileMenu();
-    toast((zh?'已存入 ':'Đã lưu vào ')+name);
-  }catch(e){ toast(zh?'寫不進這個資料夾。':'Không ghi được vào thư mục.'); }
+    toast((zh?'已存入 ':kmText('Đã lưu vào '))+name);
+  }catch(e){ toast(zh?'寫不進這個資料夾。':kmText('Không ghi được vào thư mục.')); }
 }
 function defName(){
   const d=new Date(), p=n=>String(n).padStart(2,'0');
@@ -3684,7 +3711,7 @@ function downloadSession(){                      // Safari và máy không hỗ 
 async function saveSessionAs(){
   const zh=S.lang==='zh';
   if(!await getDir(true)){ downloadSession(); return; }
-  let n=prompt(zh?'檔名：':'Đặt tên tệp:', (curFile||defName()+'.json').replace(/\.json$/i,''));
+  let n=prompt(zh?'檔名：':kmText('Đặt tên tệp:'), (curFile||defName()+'.json').replace(/\.json$/i,''));
   if(n===null) return;
   n=n.trim().replace(/[\/\\:*?"<>|]/g,'-');
   if(!n) return;
@@ -3724,7 +3751,8 @@ paintFileMenu();
 
 function applySession(d){                        // nạp nội dung một phiên vào màn hình
   if(window.drvForget) window.drvForget();
-  Object.assign(S,d); S.printRoom=false;            // đã bỏ tuỳ chọn in khung phòng
+  const lang=S.lang; // Ngôn ngữ giao diện thuộc thiết bị, không lấy từ phiên đã lưu.
+  Object.assign(S,d); S.lang=lang; S.printRoom=false;            // đã bỏ tuỳ chọn in khung phòng
   S.people=(d.people||[]).map(x=>newPerson(x));
   S.seats=d.seats||S.seats; S.room=Object.assign({},S.room,d.room||{});
   if(Array.isArray(S.cps)) S.cps=+S.cps[0]||7;
@@ -3743,7 +3771,7 @@ $('#fileIn').onchange=e=>{
   const r=new FileReader();
   r.onload=()=>{
     try{ applySession(JSON.parse(r.result)); curFile=''; paintFileMenu(); }
-    catch(err){ alert('Tệp không đọc được.'); }
+    catch(err){ alert(kmText('Tệp không đọc được.')); }
   };
   r.readAsText(f); e.target.value='';
 };
@@ -3840,12 +3868,12 @@ function upd(){ render(); renderMap(); }
 /* ---------- đọc danh sách dán vào ---------- */
 /* "姓名", "Họ tên"… lọt xuống vùng dữ liệu thì bỏ, đừng tính thành một người */
 function isHeadName(v){
-  return /^(姓名|họ(và)?tên|ho(va)?ten|fullname|name)$/i.test(String(v||'').replace(/\s+/g,''));
+  return /^(ឈ្មោះ|姓名|họ(và)?tên|ho(va)?ten|fullname|name)$/i.test(String(v||'').replace(/\s+/g,''));
 }
 function detectSex(t){
   const x=(t||'').toLowerCase();
-  if(/nữ|nu\b|female|女|坤|\bf\b/.test(x)) return 'f';
-  if(/nam|male|男|乾|\bm\b/.test(x)) return 'm';
+  if(/ស្ត្រី|ស្រី|នារី|nữ|nu\b|female|女|坤|\bf\b/.test(x)) return 'f';
+  if(/បុរស|ប្រុស|nam|male|男|乾|\bm\b/.test(x)) return 'm';
   return '';                                     // không rõ thì để trống, phải hỏi lại chứ không tự cho là nam
 }
 function splitTSV(text){                     // hiểu cả ô bọc dấu nháy có xuống dòng bên trong
@@ -3867,15 +3895,15 @@ function splitTSV(text){                     // hiểu cả ô bọc dấu nháy
   return rows.filter(r=>r.some(x=>x.trim()!==''));
 }
 const COLKEY=[
-  [/編號|编号|座號|座号|số\s*ghế|so\s*ghe|số\s*báo|stt|^no\.?$|^#$/i,'seat'],
-  [/乾\s*\/?\s*坤|性別|性别|giới\s*tính|gioi\s*tinh|sex|gender/i,'sex'],
-  [/姓\s*名|họ\s*(và\s*)?tên|ho\s*ten|full\s*name|^name$/i,'name'],
-  [/理\s*經|理\s*经|代\s*號|代\s*号|班\s*導|班\s*导|gvcn|導師|导师|teacher/i,'gvcn'],
-  [/翻\s*譯|翻\s*译|語\s*言|语\s*言|聽\s*語|听\s*语|phiên\s*dịch|phien\s*dich|ngôn\s*ngữ|ngon\s*ngu|interp/i,'interp'],
-  [/資\s*料|资\s*料|教\s*材|tài\s*liệu|tai\s*lieu|課本|课本|material/i,'doc'],
-  [/電\s*話|电\s*话|điện\s*thoại|dien\s*thoai|手機|手机|phone/i,'ph'],
-  [/組\s*別|组\s*别|小\s*組|小\s*组|^組$|^组$|tổ|^to$|nhóm|nhom|group|team/i,'team'],
-  [/備\s*註|备\s*注|ghi\s*chú|ghi\s*chu|note|remark/i,'note']
+  [/លេខកៅអី|編號|编号|座號|座号|số\s*ghế|so\s*ghe|số\s*báo|stt|^no\.?$|^#$/i,'seat'],
+  [/ភេទ|乾\s*\/?\s*坤|性別|性别|giới\s*tính|gioi\s*tinh|sex|gender/i,'sex'],
+  [/ឈ្មោះ|姓\s*名|họ\s*(và\s*)?tên|ho\s*ten|full\s*name|^name$/i,'name'],
+  [/គ្រូបន្ទុក|理\s*經|理\s*经|代\s*號|代\s*号|班\s*導|班\s*导|gvcn|導師|导师|teacher/i,'gvcn'],
+  [/បកប្រែ|翻\s*譯|翻\s*译|語\s*言|语\s*言|聽\s*語|听\s*语|phiên\s*dịch|phien\s*dich|ngôn\s*ngữ|ngon\s*ngu|interp/i,'interp'],
+  [/ឯកសារ|資\s*料|资\s*料|教\s*材|tài\s*liệu|tai\s*lieu|課本|课本|material/i,'doc'],
+  [/ទូរសព្ទ|電\s*話|电\s*话|điện\s*thoại|dien\s*thoai|手機|手机|phone/i,'ph'],
+  [/ក្រុម|組\s*別|组\s*别|小\s*組|小\s*组|^組$|^组$|tổ|^to$|nhóm|nhom|group|team/i,'team'],
+  [/កំណត់សម្គាល់|備\s*註|备\s*注|ghi\s*chú|ghi\s*chu|note|remark/i,'note']
 ];
 function mapHeader(cells,loose){
   const m={}; let hit=0;
@@ -3887,13 +3915,15 @@ function mapHeader(cells,loose){
   /* dán tay: phải chắc đây là dòng tiêu đề chứ không phải dòng dữ liệu, nên đòi 3 cột.
      đọc từ Sheet: dòng 1 chắc chắn là tiêu đề, chỉ cần có cột Họ tên là đủ. */
   if(loose) return m.name===undefined?null:m;
+  if(hit===2 && m.name!==undefined && m.sex!==undefined &&
+     cells[m.name].trim()==='ឈ្មោះ' && cells[m.sex].trim()==='ភេទ') return m;
   return hit>=3?m:null;
 }
 function guessMap(rows){                     // không có dòng tiêu đề thì đoán theo nội dung
   const nc=Math.max(...rows.map(r=>r.length));
   const col=i=>rows.map(r=>(r[i]||'').trim()).filter(Boolean);
   const isNum=v=>/^\d+$/.test(v);
-  const isSex=v=>/^(乾|坤|男|女|nam|nữ|nu|male|female|m|f)$/i.test(v);
+  const isSex=v=>/^(បុរស|ប្រុស|ស្ត្រី|ស្រី|នារី|乾|坤|男|女|nam|nữ|nu|male|female|m|f)$/i.test(v);
   const m={};
   { const v=col(0); if(v.length&&v.every(isNum)) m.seat=0; }   // chỉ cột đầu mới là số ghế
   for(let i=0;i<nc;i++){ if(i===m.seat) continue; const v=col(i);
@@ -3932,9 +3962,9 @@ function stepRegZoom(d){ setRegZoom(regZoom*Math.pow(1.1,d),true); }
 function paintRegZoom(){
   const zh=S.lang==='zh', v=$('#regzoomval');
   const bo=$('#bRegZoomOut'), bi=$('#bRegZoomIn');
-  if(bo) bo.title=zh?'縮小表格':'Thu nhỏ bảng';
-  if(bi) bi.title=zh?'放大表格':'Phóng to bảng';
-  if(v) v.title=zh?'滾輪調整大小，雙擊還原 100%':'Lăn chuột để chỉnh cỡ · nháy đúp về 100%';
+  if(bo) bo.title=zh?'縮小表格':kmText('Thu nhỏ bảng');
+  if(bi) bi.title=zh?'放大表格':kmText('Phóng to bảng');
+  if(v) v.title=zh?'滾輪調整大小，雙擊還原 100%':kmText('Lăn chuột để chỉnh cỡ · nháy đúp về 100%');
 }
 function bindRegZoom(){
   const bo=$('#bRegZoomOut'), bi=$('#bRegZoomIn'), v=$('#regzoomval');
@@ -3959,13 +3989,13 @@ function renderReg(){
 
   const bar=document.createElement('div'); bar.className='regbar';
   const seg=document.createElement('div'); seg.className='seg'; seg.style.flex='0 0 auto';
-  [['all',zh?'全部':'Tất cả'],['no',zh?'未掛號':'Chưa có số'],['yes',zh?'已掛號':'Đã có số']].forEach(([k,t])=>{
+  [['all',zh?'全部':kmText('Tất cả')],['no',zh?'未掛號':kmText('Chưa có số')],['yes',zh?'已掛號':kmText('Đã có số')]].forEach(([k,t])=>{
     const b=document.createElement('button'); b.textContent=t;
     b.classList.toggle('on',S.regFilter===k);
     b.onclick=()=>{ S.regFilter=k; [...seg.children].forEach(x=>x.classList.toggle('on',x===b)); fillRows(); };
     seg.appendChild(b);
   });
-  const sr=document.createElement('input'); sr.type='text'; sr.placeholder=zh?'搜尋姓名、經理代號':'Tìm tên, GVCN';
+  const sr=document.createElement('input'); sr.type='text'; sr.placeholder=zh?'搜尋姓名、經理代號':kmText('Tìm tên, GVCN');
   sr.value=S.regSearch; sr.style.cssText='flex:0 0 210px;background:#fff';
   sr.addEventListener('input',()=>{ S.regSearch=sr.value.trim().toLowerCase(); fillRows(); });
   const cnt=document.createElement('span'); cnt.className='count';
@@ -4004,16 +4034,16 @@ function renderReg(){
   const tb=document.createElement('table'); tb.id='regtable';
   const arrow = S.regSort==='seat' ? ' ▲' : (S.regSort==='-seat' ? ' ▼' : '');
   const H = zh ? ['','','座號'+arrow,'姓名','性別','經理代號','翻譯','教材','電話','組別','備註','','']
-               : ['','','Số ghế'+arrow,'Họ tên','Giới tính','GVCN','Phiên dịch','Tài liệu','Điện thoại','Tổ','Ghi chú','',''];
+               : ['','',kmText('Số ghế')+arrow,kmText('Họ tên'),kmText('Giới tính'),kmText('GVCN'),kmText('Phiên dịch'),kmText('Tài liệu'),kmText('Điện thoại'),kmText('Tổ'),kmText('Ghi chú'),'',''];
   tb.innerHTML='<thead><tr>'+H.map(h=>`<th>${h}</th>`).join('')+'</tr></thead>';
   const COLS=['sel','idx','seat','name','sex','gvcn','interp','doc','ph','team','note','del','pad'];
   const thSel=tb.querySelectorAll('thead th')[0]; thSel.className='selth';
   const ckAll=document.createElement('input'); ckAll.type='checkbox'; ckAll.className='selck';
-  ckAll.title = zh?'全選／取消目前顯示的列':'Chọn / bỏ chọn tất cả dòng đang hiện';
+  ckAll.title = zh?'全選／取消目前顯示的列':kmText('Chọn / bỏ chọn tất cả dòng đang hiện');
   thSel.appendChild(ckAll);
   const thSeat=tb.querySelectorAll('thead th')[2];
   thSeat.style.cursor='pointer';
-  thSeat.title = zh?'點一下換排序':'Bấm để đổi cách sắp xếp';
+  thSeat.title = zh?'點一下換排序':kmText('Bấm để đổi cách sắp xếp');
   thSeat.addEventListener('click',e=>{
     if(e.target.classList.contains('rz')) return;
     S.regSort = S.regSort==='seat' ? '-seat' : (S.regSort==='-seat' ? null : 'seat');
@@ -4096,12 +4126,12 @@ function renderReg(){
     const ps=pool('sex');
     const nm=ps.filter(p=>p.sex==='m').length, nf=ps.filter(p=>p.sex==='f').length;
     const onSex=v=>S.regQuick.some(q=>q.f==='sex'&&q.v===v);
-    if(nm||onSex('m')) mk('sex','m',(zh?'乾':'Nam')+' '+nm);
-    if(nf||onSex('f')) mk('sex','f',(zh?'坤':'Nữ')+' '+nf);
+    if(nm||onSex('m')) mk('sex','m',(zh?'乾':kmText('Nam'))+' '+nm);
+    if(nf||onSex('f')) mk('sex','f',(zh?'坤':kmText('Nữ'))+' '+nf);
     const nu=ps.filter(p=>!p.sex).length;
-    if(nu||onSex('')) mk('sex','',(zh?'未填性別':'Chưa rõ')+' '+nu);
-    [['gvcn',zh?'經理代號':'GVCN'],['interp',zh?'翻譯':'Phiên dịch'],['doc',zh?'教材':'Tài liệu'],
-     ['team',zh?'組別':'Tổ']].forEach(([f,lab])=>{
+    if(nu||onSex('')) mk('sex','',(zh?'未填性別':kmText('Chưa rõ'))+' '+nu);
+    [['gvcn',zh?'經理代號':kmText('GVCN')],['interp',zh?'翻譯':kmText('Phiên dịch')],['doc',zh?'教材':kmText('Tài liệu')],
+     ['team',zh?'組別':kmText('Tổ')]].forEach(([f,lab])=>{
       const set=new Set(pool(f).map(p=>(p[f]||'').trim()).filter(Boolean));
       S.regQuick.filter(q=>q.f===f).forEach(q=>set.add(q.v));
       const vals=[...set].sort();
@@ -4112,7 +4142,7 @@ function renderReg(){
     });
     if(S.regQuick.length){
       const c=document.createElement('button'); c.className='fchip clear';
-      c.textContent=(zh?'清除篩選':'Bỏ lọc')+' ×';
+      c.textContent=(zh?'清除篩選':kmText('Bỏ lọc'))+' ×';
       c.onclick=()=>{ S.regQuick=[]; buildQuick(); fillRows(); };
       quick.appendChild(c);
     }
@@ -4142,25 +4172,25 @@ function renderReg(){
     if(!n){ selbar.style.display='none'; return; }
     selbar.style.display='flex';
     const lab=document.createElement('span'); lab.className='sellab';
-    lab.textContent = zh?`已選 ${n} 人`:`Đã chọn ${n} người`;
+    lab.textContent = zh?`已選 ${n} 人`:kmMsg("Đã chọn # người", n);
     selbar.appendChild(lab);
     const mk=(t,fn,cls)=>{ const b=document.createElement('button'); b.className='fchip'+(cls?' '+cls:'');
       b.textContent=t; b.onclick=fn; selbar.appendChild(b); };
-    mk(zh?'自動排座號':'Xếp số tự động',()=>{
+    mk(zh?'自動排座號':kmText('Xếp số tự động'),()=>{
       snap();
       const todo=picked().filter(p=>!p.seat);
       todo.sort((a,b)=>(langKey(b.interp)?1:0)-(langKey(a.interp)?1:0));
       let ok=0; todo.forEach(p=>{ const k=autoSeatFor(p); if(k){ p.seat=k; ok++; } });
       fillRows(); upd();
-      toast(zh?`已排 ${ok} 個座號。`:`Đã xếp số cho ${ok} người.`);
+      toast(zh?`已排 ${ok} 個座號。`:kmMsg("Đã xếp số cho # người.", ok));
     });
-    mk(zh?'清除座號':'Bỏ số ghế',()=>{ snap(); picked().forEach(p=>p.seat=null); fillRows(); upd(); });
+    mk(zh?'清除座號':kmText('Bỏ số ghế'),()=>{ snap(); picked().forEach(p=>p.seat=null); fillRows(); upd(); });
     if(mayDel()){
-      mk(zh?`匯出已選 ${n} 人`:`Xuất ${n} người đã chọn`,()=>exportRegXls(picked()));
-      mk(zh?'刪除':'Xoá',()=>{
+      mk(zh?`匯出已選 ${n} 人`:kmMsg("Xuất # người đã chọn", n),()=>exportRegXls(picked()));
+      mk(zh?'刪除':kmText('Xoá'),()=>{
         const onSheet=picked().filter(p=>p.sid).length;
-        const vi = onSheet ? `Xoá ${n} người đã chọn, trong đó ${onSheet} người bị xoá khỏi cả Google Sheet. Tiếp tục?`
-                           : `Xoá ${n} người đã chọn? Có thể bấm Hoàn tác để lấy lại.`;
+        const vi = onSheet ? kmMsg("Xoá # người đã chọn, trong đó # người bị xoá khỏi cả Google Sheet. Tiếp tục?", n, onSheet)
+                           : kmMsg("Xoá # người đã chọn? Có thể bấm Hoàn tác để lấy lại.", n);
         const cn = onSheet ? `刪除已選 ${n} 人，其中 ${onSheet} 人將一併從試算表移除，確定繼續？`
                            : `確定刪除已選 ${n} 人？可按復原還原。`;
         if(!askSure(vi,cn)) return;
@@ -4169,7 +4199,7 @@ function renderReg(){
         regSel.clear(); lastPick=-1; buildQuick(); fillRows(); upd();
       },'danger');
     }
-    mk(zh?'取消選取':'Bỏ chọn',()=>{ regSel.clear(); lastPick=-1; syncSel(); },'clear');
+    mk(zh?'取消選取':kmText('Bỏ chọn'),()=>{ regSel.clear(); lastPick=-1; syncSel(); },'clear');
   }
 
   function fillRows(){
@@ -4236,10 +4266,10 @@ function renderReg(){
 
       const tdS=document.createElement('td'); tdS.style.width='118px';
       const sel=document.createElement('select');
-      sel.innerHTML=`<option value="">${zh?'未填':'Chưa rõ'}</option><option value="m">${zh?'乾':'Nam'}</option><option value="f">${zh?'坤':'Nữ'}</option>`;
+      sel.innerHTML=`<option value="">${zh?'未填':kmText('Chưa rõ')}</option><option value="m">${zh?'乾':kmText('Nam')}</option><option value="f">${zh?'坤':kmText('Nữ')}</option>`;
       sel.value=p.sex||'';
       sel.classList.toggle('nosex',!p.sex);
-      if(!p.sex) sel.title=zh?'未填性別：請先詢問再選，才能排座位':'Chưa rõ nam hay nữ: hỏi lại rồi chọn thì mới xếp ghế được';
+      if(!p.sex) sel.title=zh?'未填性別：請先詢問再選，才能排座位':kmText('Chưa rõ nam hay nữ: hỏi lại rồi chọn thì mới xếp ghế được');
       if(!mayInfo()){ sel.disabled=true; sel.classList.add('ro'); }
       sel.onchange=()=>{ p.sex=sel.value; p.seat=null; buildQuick(); fillRows(); upd(); };
       tdS.appendChild(sel); tr.appendChild(tdS);
@@ -4271,7 +4301,7 @@ function renderReg(){
         num.value=v; p.ph=ck.checked?v:0; paintPh(); };
       const mkStep=(t,d,lab)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t;
         b.tabIndex=-1; b.title=lab; b.onclick=()=>bump(d); return b; };
-      const bMinus=mkStep('−',-1,zh?'減一':'Bớt một'), bPlus=mkStep('+',1,zh?'加一':'Thêm một');
+      const bMinus=mkStep('−',-1,zh?'減一':kmText('Bớt một')), bPlus=mkStep('+',1,zh?'加一':kmText('Thêm một'));
       step.append(bMinus,num,bPlus);
       function paintPh(){
         step.style.visibility=ck.checked?'visible':'hidden';
@@ -4292,9 +4322,9 @@ function renderReg(){
       const tdD=document.createElement('td'); tdD.style.width='34px';
       if(mayDel()){
         const del=document.createElement('button'); del.className='del'; del.textContent='×';
-        del.title = zh?'刪除':'Xoá';
+        del.title = zh?'刪除':kmText('Xoá');
         del.onclick=()=>{
-          if(p.sid&&!askSure('Xoá người này khỏi cả Google Sheet? Hoàn tác chỉ lấy lại được trên máy, không lấy lại được dòng trên Sheet.',
+          if(p.sid&&!askSure(kmText('Xoá người này khỏi cả Google Sheet? Hoàn tác chỉ lấy lại được trên máy, không lấy lại được dòng trên Sheet.'),
                              '確定從 Google 試算表一併刪除？復原只能還原本機資料，無法還原試算表的列。')) return;
           snap(); dropPerson(p); S.people.splice(i,1); fillRows(); upd();
         };
@@ -4313,11 +4343,11 @@ function renderReg(){
     const seated=S.people.filter(p=>p.seat).length;
     cnt.textContent = zh
       ? `合計 ${S.people.length} · 乾最大號 ${nm} · 坤最大號 ${nf} · 已掛號 ${seated}`
-      : `Tổng ${S.people.length} · Số lớn nhất: Nam ${nm} · Nữ ${nf} · đã có số ${seated}`;
+      : kmMsg("Tổng # · Số lớn nhất: Nam # · Nữ # · đã có số #", S.people.length, nm, nf, seated);
     empty.textContent = S.people.length===0
       ? (zh?'名單是空的，請在左側貼上資料後按「加入名單」。'
-          :'Danh sách đang trống. Dán dữ liệu vào ô bên trái rồi bấm "Nạp thêm".')
-      : (shown===0 ? (zh?'沒有符合條件的資料。':'Không có dòng nào khớp bộ lọc.') : '');
+          :kmText('Danh sách đang trống. Dán dữ liệu vào ô bên trái rồi bấm "Nạp thêm".'))
+      : (shown===0 ? (zh?'沒有符合條件的資料。':kmText('Không có dòng nào khớp bộ lọc.')) : '');
   }
   fillDl(); buildQuick(); fillRows();
 }
@@ -4330,11 +4360,11 @@ function showSeatPop(inp,p){
     pop.addEventListener('pointerdown',e=>e.preventDefault());   // bấm số không làm mất con trỏ
     pop.addEventListener('mousedown',e=>e.preventDefault()); }
   const zh=S.lang==='zh', a=freeSeatsFor(p);
-  const typ=a.lang ? (zh?`「${a.lang}」翻譯座`:`Ghế dịch ${a.lang}`) : (zh?'一般座位':'Ghế thường');
+  const typ=a.lang ? (zh?`「${a.lang}」翻譯座`:kmMsg("Ghế dịch #", a.lang)) : (zh?'一般座位':kmText('Ghế thường'));
   pop.innerHTML='';
   const t=document.createElement('div'); t.className='t';
-  t.textContent = a.free.length ? (zh?`${typ}尚空：`:`${typ} còn trống:`) : (zh?`${typ}已滿。`:`${typ} đã hết.`);
-  if(langKey(p.interp)&&!a.lang) t.textContent=(zh?`「${p.interp.trim()}」沒有指定座位，`:`Chưa có ghế riêng cho ${p.interp.trim()}, `)+t.textContent.toLowerCase();
+  t.textContent = a.free.length ? (zh?`${typ}尚空：`:kmMsg("# còn trống:", typ)) : (zh?`${typ}已滿。`:kmMsg("# đã hết.", typ));
+  if(langKey(p.interp)&&!a.lang) t.textContent=(zh?`「${p.interp.trim()}」沒有指定座位，`:kmMsg("Chưa có ghế riêng cho #, ", p.interp.trim()))+t.textContent.toLowerCase();
   pop.appendChild(t);
   const nums=document.createElement('div'); nums.className='nums';
   a.free.slice(0,24).forEach(k=>{
@@ -4372,7 +4402,7 @@ function assignSeat(p,k){
   const other=atSeat(p.sex,k);
   if(other&&other!==p){                       // số đã có người, không cho đè
     toast(S.lang==='zh' ? `座號 ${k} 已有人掛號，請改用其他號碼。`
-                        : `Số ${k} đã có người ghi danh, hãy chọn số khác.`);
+                        : kmMsg("Số # đã có người ghi danh, hãy chọn số khác.", k));
     return false;
   }
   snap(); p.seat=k;
@@ -4380,9 +4410,9 @@ function assignSeat(p,k){
   return true;
 }
 function noSexMsg(p){
-  const zh=S.lang==='zh', who=p&&p.name?p.name:(zh?'此人':'Người này');
+  const zh=S.lang==='zh', who=p&&p.name?p.name:(zh?'此人':kmText('Người này'));
   return zh ? `${who} 未填性別，請先詢問後在「報名」選乾或坤，再排座位。`
-            : `${who} chưa rõ nam hay nữ. Hãy hỏi lại rồi chọn ở màn hình Ghi danh, sau đó mới xếp ghế.`;
+            : kmMsg("# chưa rõ nam hay nữ. Hãy hỏi lại rồi chọn ở màn hình Ghi danh, sau đó mới xếp ghế.", who);
 }
 function firstFreeSeat(sex){
   const mx=seatMax(sex);
@@ -4498,7 +4528,7 @@ function dragTip(ev,html){
   t.style.top=(y-h-34>6 ? y-h-34 : y+30)+'px';
 }
 function roomSizeLine(){ const R=S.room;
-  return (S.lang==='zh'?'場地 ':'Phòng ')+R.roomWidth+' × '+R.roomLength+' cm'; }
+  return (S.lang==='zh'?'場地 ':kmText('Phòng '))+R.roomWidth+' × '+R.roomLength+' cm'; }
 function renderMap(){
   const box=$('#mapview'); if(!box) return;
   const zh=S.lang==='zh', R=S.room;
@@ -4520,7 +4550,7 @@ function renderMap(){
     bMin._sync=()=>{
       const on=document.body.classList.contains('mlmin');
       bMin.textContent = on ? '»' : '«';
-      const t = on ? (zh?'展開名單':'Mở rộng danh sách') : (zh?'收合名單':'Thu gọn danh sách');
+      const t = on ? (zh?'展開名單':kmText('Mở rộng danh sách')) : (zh?'收合名單':kmText('Thu gọn danh sách'));
       bMin.title=t; bMin.setAttribute('aria-label',t);
     };
     bMin.onclick=()=>setMapListMin(!document.body.classList.contains('mlmin'),true);
@@ -4531,7 +4561,7 @@ function renderMap(){
     list.appendChild(mlh);
 
     const segm=document.createElement('div'); segm.className='seg'; segm.style.marginBottom='10px';
-    [['no',zh?'未掛號':'Chưa xếp'],['all',zh?'全部':'Tất cả']].forEach(([k,t])=>{
+    [['no',zh?'未掛號':kmText('Chưa xếp')],['all',zh?'全部':kmText('Tất cả')]].forEach(([k,t])=>{
       const b=document.createElement('button'); b.textContent=t;
       b.classList.toggle('on',S.mapFilter===k);
       b.onclick=()=>{ S.mapFilter=k; renderMap(); };
@@ -4540,7 +4570,7 @@ function renderMap(){
     list.appendChild(segm);
 
     const msr=document.createElement('input'); msr.type='text';
-    msr.placeholder=zh?'搜尋姓名、經理代號':'Tìm tên, GVCN';
+    msr.placeholder=zh?'搜尋姓名、經理代號':kmText('Tìm tên, GVCN');
     msr.value=S.mapSearch; msr.style.cssText='width:100%;background:#f2f2f7;margin-bottom:8px';
     msr.addEventListener('input',()=>{ S.mapSearch=msr.value.trim().toLowerCase(); renderMap();
       const el=$('#mapsearch'); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } });
@@ -4571,9 +4601,9 @@ function renderMap(){
     });
     const mps=mpool('sex');
     const onS=v=>S.mapQuick.some(q=>q.f==='sex'&&q.v===v);
-    if(mps.some(p=>p.sex==='m')||onS('m')) mkq('sex','m',zh?'乾':'Nam');
-    if(mps.some(p=>p.sex==='f')||onS('f')) mkq('sex','f',zh?'坤':'Nữ');
-    if(mps.some(p=>!p.sex)||onS('')) mkq('sex','',zh?'未填性別':'Chưa rõ');
+    if(mps.some(p=>p.sex==='m')||onS('m')) mkq('sex','m',zh?'乾':kmText('Nam'));
+    if(mps.some(p=>p.sex==='f')||onS('f')) mkq('sex','f',zh?'坤':kmText('Nữ'));
+    if(mps.some(p=>!p.sex)||onS('')) mkq('sex','',zh?'未填性別':kmText('Chưa rõ'));
     ['gvcn','interp','doc'].forEach(f=>{
       const set=new Set(mpool(f).map(p=>(p[f]||'').trim()).filter(Boolean));
       S.mapQuick.filter(q=>q.f===f).forEach(q=>set.add(q.v));
@@ -4581,7 +4611,7 @@ function renderMap(){
     });
     if(S.mapQuick.length){
       const c=document.createElement('button'); c.className='fchip clear'; c.style.fontSize='11.5px'; c.style.padding='4px 9px';
-      c.textContent=(zh?'清除':'Bỏ lọc')+' ×';
+      c.textContent=(zh?'清除':kmText('Bỏ lọc'))+' ×';
       c.onclick=()=>{ S.mapQuick=[]; renderMap(); };
       mq.appendChild(c);
     }
@@ -4608,26 +4638,26 @@ function renderMap(){
                  || (a.p.sex==='m'?0:1)-(b.p.sex==='m'?0:1)
                  || a.i-b.i)
       .map(x=>x.p);
-    mlsp.textContent=(zh?'學員 ':'Học viên ')+`(${arr.length})`;
+    mlsp.textContent=(zh?'學員 ':kmText('Học viên '))+`(${arr.length})`;
     mlbd.textContent=arr.length;                 // số hiện trên dải khi thu gọn
     mlbd.title=mlsp.textContent;
     if(arr.length){                              // kéo thả không tự lộ ra: nhắc một dòng
       const hint=document.createElement('p'); hint.className='mapnote mlhint';
-      hint.textContent=zh?'拖曳姓名到座位，或點姓名再點座位。':'Kéo tên thả vào ghế, hoặc chạm tên rồi chạm ghế.';
+      hint.textContent=zh?'拖曳姓名到座位，或點姓名再點座位。':kmText('Kéo tên thả vào ghế, hoặc chạm tên rồi chạm ghế.');
       list.appendChild(hint);
     }
     const nNoSex=S.people.filter(p=>!p.sex).length;
     if(nNoSex){                                  // người chưa rõ nam nữ: nhắc hỏi lại
       const w=document.createElement('p'); w.className='mapnote nosexnote';
       w.textContent=zh?`${nNoSex} 人未填性別（紅色），請先詢問並在「報名」選擇。`
-                      :`${nNoSex} người chưa rõ nam hay nữ (màu đỏ). Hỏi lại rồi chọn ở màn hình Ghi danh.`;
+                      :kmMsg("# người chưa rõ nam hay nữ (màu đỏ). Hỏi lại rồi chọn ở màn hình Ghi danh.", nNoSex);
       list.appendChild(w);
     }
     arr.forEach(p=>{
       const b=document.createElement('button');
       if(!p.sex){
         b.className='chip nosex';
-        b.textContent=(p.name||(zh?'（未填姓名）':'(chưa có tên)'))+' · '+(zh?'未填性別':'chưa rõ nam/nữ');
+        b.textContent=(p.name||(zh?'（未填姓名）':kmText('(chưa có tên)')))+' · '+(zh?'未填性別':kmText('chưa rõ nam/nữ'));
         b.onclick=()=>toast(noSexMsg(p));
         list.appendChild(b); return;
       }
@@ -4635,7 +4665,7 @@ function renderMap(){
       b.draggable=true; b.dataset.pid=p.id;
       if(p.seat){ const n=document.createElement('b'); n.textContent=p.seat; b.appendChild(n); }
       b.appendChild(document.createTextNode(
-        (p.name||(zh?'（未填姓名）':'(chưa có tên)'))+(subText(p)?' · '+subText(p):'')));
+        (p.name||(zh?'（未填姓名）':kmText('(chưa có tên)')))+(subText(p)?' · '+subText(p):'')));
       b.addEventListener('dragstart',e=>{
         e.dataTransfer.setData('text/plain',String(p.id));
         pickedId=p.id;
@@ -4653,8 +4683,8 @@ function renderMap(){
     if(!arr.length){
       const e=document.createElement('p'); e.className='mapnote';
       e.textContent = S.people.length
-        ? (zh?'全部已掛號。':'Mọi người đã có số ghế.')
-        : (zh?'名單是空的，請先到「報名」匯入。':'Danh sách trống, hãy nạp ở màn hình Ghi danh trước.');
+        ? (zh?'全部已掛號。':kmText('Mọi người đã có số ghế.'))
+        : (zh?'名單是空的，請先到「報名」匯入。':kmText('Danh sách trống, hãy nạp ở màn hình Ghi danh trước.'));
       list.appendChild(e);
     }
   }
@@ -4663,7 +4693,7 @@ function renderMap(){
   const split=document.createElement('div'); split.id='mapsplit';
   split.setAttribute('role','separator'); split.setAttribute('aria-orientation','vertical');
   split.tabIndex=0;
-  split.title = zh?'拖曳調整名單寬度，雙擊還原':'Kéo để chỉnh chiều ngang · nháy đúp để đặt lại';
+  split.title = zh?'拖曳調整名單寬度，雙擊還原':kmText('Kéo để chỉnh chiều ngang · nháy đúp để đặt lại');
   split.addEventListener('pointerdown',e=>{
     if(e.button) return;
     e.preventDefault();
@@ -4709,37 +4739,37 @@ function renderMap(){
   });
   zbar.appendChild(zl);
   const bFull=document.createElement('button'); bFull.className='btn';
-  bFull.textContent = S.mapFull ? (zh?'座位區':'Vùng ghế') : (zh?'全場':'Toàn cảnh');
+  bFull.textContent = S.mapFull ? (zh?'座位區':kmText('Vùng ghế')) : (zh?'全場':kmText('Toàn cảnh'));
   bFull.style.marginLeft='8px';
   bFull.onclick=()=>{ S.mapFull=!S.mapFull; renderMap(); };
   zbar.appendChild(bFull);
   const bG=document.createElement('button'); bG.className='btn'; bG.id='bMapGuides';
-  bG.textContent = zh?'調整線':'Đường chỉnh';
+  bG.textContent = zh?'調整線':kmText('Đường chỉnh');
   bG.style.marginLeft='6px';
   if(!S.mapGuides) bG.style.opacity='.5';
   bG.onclick=()=>{ S.mapGuides=!S.mapGuides; renderMap(); };
   zbar.appendChild(bG);
   const subLb=document.createElement('span'); subLb.className='mapnote'; subLb.style.marginLeft='10px';
-  subLb.textContent = zh?'名下顯示':'Dưới tên';
+  subLb.textContent = zh?'名下顯示':kmText('Dưới tên');
   const subSel=document.createElement('select'); subSel.id='mapSub'; subSel.style.width='auto';
   (zh ? [['gvcn','經理代號'],['interp','翻譯'],['doc','教材'],['both','翻譯 · 教材'],['none','不顯示']]
-      : [['gvcn','GVCN'],['interp','Phiên dịch'],['doc','Tài liệu'],['both','Phiên dịch · Tài liệu'],['none','Không hiện']])
+      : [['gvcn',kmText('GVCN')],['interp',kmText('Phiên dịch')],['doc',kmText('Tài liệu')],['both',kmText('Phiên dịch · Tài liệu')],['none',kmText('Không hiện')]])
     .forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; subSel.appendChild(o); });
   subSel.value=S.mapSub||'gvcn';
   subSel.onchange=()=>{ S.mapSub=subSel.value; renderMap(); };
   const subHost=$('#mapSubHost'); if(subHost){ subHost.innerHTML=''; subHost.appendChild(subSel); } else zbar.append(subLb,subSel);
   const bSel=document.createElement('button'); bSel.className='btn tg'+(mapSelMode?' on':'');
-  bSel.textContent = zh?'選取座位':'Chọn ghế'; bSel.style.marginLeft='10px';
-  bSel.title = zh?'選取座位後指定翻譯語言':'Chọn ghế rồi gán ngôn ngữ phiên dịch';
+  bSel.textContent = zh?'選取座位':kmText('Chọn ghế'); bSel.style.marginLeft='10px';
+  bSel.title = zh?'選取座位後指定翻譯語言':kmText('Chọn ghế rồi gán ngôn ngữ phiên dịch');
   bSel.onclick=()=>{ mapSelMode=!mapSelMode; mapSel.clear(); pickedId=null; renderMap(); if(mapSelMode&&window.LANGHELP) LANGHELP(true); };
   document.body.classList.toggle('selmode',mapSelMode);
   const tip=document.createElement('span'); tip.className='mapnote'; tip.style.marginLeft='6px';
   const touchUI = window.matchMedia && matchMedia('(any-pointer:coarse)').matches;
   tip.textContent = touchUI
-    ? (zh ? '長按姓名拖到座位 · 點有人的座位取消' : 'Nhấn giữ tên rồi kéo vào ghế · chạm ghế có người để bỏ số')
-    : (zh ? '拖曳姓名到座位' : 'Kéo tên vào ghế');
+    ? (zh ? '長按姓名拖到座位 · 點有人的座位取消' : kmText('Nhấn giữ tên rồi kéo vào ghế · chạm ghế có người để bỏ số'))
+    : (zh ? '拖曳姓名到座位' : kmText('Kéo tên vào ghế'));
   tip.title = zh ? '點已有人的座位則取消該號。乾坤不可互坐。'
-                 : 'Bấm ghế đã có người để bỏ số. Nam nữ không ngồi chéo khu.';
+                 : kmText('Bấm ghế đã có người để bỏ số. Nam nữ không ngồi chéo khu.');
   zbar.appendChild(tip);
 
   let lay=bestLayout(seatMax('m'),seatMax('f'));
@@ -4849,7 +4879,7 @@ function renderMap(){
       document.addEventListener('mousemove',mv); document.addEventListener('mouseup',up);
     };
     const T=zh?{w:'拖曳調整寬度',h:'拖曳調整深度',wh:'拖曳調整大小',mv:'拖曳移動講台'}
-              :{w:'Kéo để đổi chiều ngang',h:'Kéo để đổi chiều dọc',wh:'Kéo để đổi kích thước',mv:'Kéo để dời 講台'};
+              :{w:kmText('Kéo để đổi chiều ngang'),h:kmText('Kéo để đổi chiều dọc'),wh:kmText('Kéo để đổi kích thước'),mv:'Kéo để dời 講台'};
     const mk=(tag,attrs,cursor,title,apply,tip)=>{
       const el=document.createElementNS(svgNS,tag);
       Object.entries(attrs).forEach(([a,v])=>el.setAttribute(a,v));
@@ -4864,14 +4894,14 @@ function renderMap(){
       const P=G.P, px0=P.x, py0=P.y;
       mk('rect',{x:P.x,y:P.y,width:P.w,height:P.h,rx:8,fill:'transparent','pointer-events':'all'},'move',T.mv,(dx,dy)=>{
         S.room.podiumX=r5(clamp(px0+dx,0,W-P.w)); S.room.podiumY=r5(clamp(py0+dy,0,SL-P.h));
-      },()=>`<b>講台</b><span>${zh?'距左牆':'Cách tường trái'} ${S.room.podiumX} cm · ${zh?'距前牆':'cách tường trên'} ${S.room.podiumY} cm</span>`);
+      },()=>`<b>講台</b><span>${zh?'距左牆':kmText('Cách tường trái')} ${S.room.podiumX} cm · ${zh?'距前牆':kmText('cách tường trên')} ${S.room.podiumY} cm</span>`);
     }
     const box=(B,which,centered)=>{
       const w0=S.room[which+'W'], h0=S.room[which+'H'];
       const setW=dx=>{ S.room[which+'W']=r5(clamp(w0+(centered?2*dx:dx),40,W-20)); };
       const setH=dy=>{ S.room[which+'H']=r5(clamp(h0+dy,20,maxH())); };
       const pinPodium=()=>{ if(which==='podium'&&S.room.podiumX==null){ S.room.podiumX=G.P.x; S.room.podiumY=G.P.y; } };
-      const tp=()=>`<b>${which==='altar'?'佛座':'講台'}: ${S.room[which+'W']} × ${S.room[which+'H']} cm</b><span>${zh?'寬 × 深':'Ngang × dọc'}</span>`;
+      const tp=()=>`<b>${which==='altar'?'佛座':'講台'}: ${S.room[which+'W']} × ${S.room[which+'H']} cm</b><span>${zh?'寬 × 深':kmText('Ngang × dọc')}</span>`;
       mk('rect',{x:B.x+B.w-HIT/2,y:B.y+HIT/2,width:HIT,height:Math.max(1,B.h-HIT),fill:'transparent','pointer-events':'all'},'ew-resize',T.w,dx=>{ pinPodium(); setW(dx); },tp);
       mk('rect',{x:B.x+HIT/2,y:B.y+B.h-HIT/2,width:Math.max(1,B.w-HIT),height:HIT,fill:'transparent','pointer-events':'all'},'ns-resize',T.h,(dx,dy)=>{ pinPodium(); setH(dy); },tp);
       if(centered)                               // 佛座 nằm giữa: tay cầm bên trái cũng đổi bề ngang
@@ -4922,7 +4952,7 @@ function renderMap(){
           <text x="7.5" y="11.3" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">!</text></g>`:''}
         <text x="${R.chairWidth/2}" y="14" text-anchor="middle" font-size="10.8" font-weight="700" fill="#8d97a1">${num}</text>
         ${nm?`<text x="${R.chairWidth/2}" y="31" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#1b2c3c"
-            ${estW(nm,fs)>R.chairWidth-8?`textLength="${R.chairWidth-8}" lengthAdjust="spacingAndGlyphs"`:''}>${nm}</text>`:''}
+            ${estW(nm,fs)>R.chairWidth-8?`textLength="${R.chairWidth-8}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(nm)}</text>`:''}
         ${(()=>{ const st=subText(p); if(!st) return '';
           const fit=estW(st,10.5)>R.chairWidth-6 ? `textLength="${R.chairWidth-6}" lengthAdjust="spacingAndGlyphs"` : '';
           return `<text x="${R.chairWidth/2}" y="45" text-anchor="middle" font-size="10.5" fill="#7b8590" ${fit}>${esc(st)}</text>`; })()}`;
@@ -5008,17 +5038,17 @@ function renderMap(){
       gl.appendChild(g2);
     };
     const H=R.roomLength, W=R.roomWidth;
-    mkLine(R.wallMarginLeft,R.stageLength,R.wallMarginLeft,H,'wallMarginLeft',1,'x',0,400,'Lề tường trái');
-    mkLine(W-(R.wallMarginRight||0),R.stageLength,W-(R.wallMarginRight||0),H,'wallMarginRight',-1,'x',0,400,'Lề tường phải');
-    mkLine(maleX-aisleEff,startY,maleX-aisleEff,H,'centralAisle',-1,'x',0,400,'Lối đi giữa');
-    mkLine(0,R.stageLength,W,R.stageLength,'stageLength',1,'y',60,H-200,'Chiều dài sân khấu');
-    mkLine(0,backY,W,backY,'wallMarginBottom',-1,'y',0,H-300,'Lề tường sau');
+    mkLine(R.wallMarginLeft,R.stageLength,R.wallMarginLeft,H,'wallMarginLeft',1,'x',0,400,kmText('Lề tường trái'));
+    mkLine(W-(R.wallMarginRight||0),R.stageLength,W-(R.wallMarginRight||0),H,'wallMarginRight',-1,'x',0,400,kmText('Lề tường phải'));
+    mkLine(maleX-aisleEff,startY,maleX-aisleEff,H,'centralAisle',-1,'x',0,400,kmText('Lối đi giữa'));
+    mkLine(0,R.stageLength,W,R.stageLength,'stageLength',1,'y',60,H-200,kmText('Chiều dài sân khấu'));
+    mkLine(0,backY,W,backY,'wallMarginBottom',-1,'y',0,H-300,kmText('Lề tường sau'));
     const sub = lay.female.cols>R.maxSeatsBeforeSubAisle ? {L:lay.female,ox:femaleX}
               : (lay.male.cols>R.maxSeatsBeforeSubAisle ? {L:lay.male,ox:maleX} : null);
     if(sub){
       const cSplit=Math.ceil(sub.L.cols/2);
       const ax=sub.ox+sub.L.width-cSplit*(R.chairWidth+R.gapHorizontal)-R.subAisle;
-      mkLine(ax,startY,ax,startY+sub.L.height,'subAisle',-1,'x',0,200,'Lối đi phụ');
+      mkLine(ax,startY,ax,startY+sub.L.height,'subAisle',-1,'x',0,200,kmText('Lối đi phụ'));
     }
     svg.appendChild(gl);
   }
@@ -5032,10 +5062,10 @@ function renderMap(){
     const paintBar=()=>{
       acts.innerHTML='';
       const n=mapSel.size;
-      cnt.textContent = zh ? `已選 ${n} 個座位` : `Đã chọn ${n} ghế`;
+      cnt.textContent = zh ? `已選 ${n} 個座位` : kmMsg("Đã chọn # ghế", n);
       if(!n){
         const t=document.createElement('span'); t.className='hint';
-        t.textContent = zh ? '點座位選取，拖曳框選範圍，點排號選整排。' : 'Chạm ghế để chọn, kéo khung để chọn vùng, chạm số hàng để chọn cả hàng.';
+        t.textContent = zh ? '點座位選取，拖曳框選範圍，點排號選整排。' : kmText('Chạm ghế để chọn, kéo khung để chọn vùng, chạm số hàng để chọn cả hàng.');
         acts.appendChild(t); return;
       }
       const assign=v=>{
@@ -5046,7 +5076,7 @@ function renderMap(){
       };
       if(!allLangs().list.length){
         const t=document.createElement('span'); t.className='hint';
-        t.textContent = zh?'尚無語言，請按「＋ 新語言」：':'Chưa có ngôn ngữ nào, bấm "+ Ngôn ngữ mới":';
+        t.textContent = zh?'尚無語言，請按「＋ 新語言」：':kmText('Chưa có ngôn ngữ nào, bấm "+ Ngôn ngữ mới":');
         acts.appendChild(t);
       }
       allLangs().list.forEach(({v})=>{
@@ -5054,12 +5084,12 @@ function renderMap(){
         const d=document.createElement('span'); d.className='dot'; d.style.background=langColor(v);
         b.append(d,document.createTextNode(v)); b.onclick=()=>assign(v); acts.appendChild(b);
       });
-      const bn=document.createElement('button'); bn.className='fchip'; bn.textContent=zh?'＋ 新語言':'+ Ngôn ngữ mới';
+      const bn=document.createElement('button'); bn.className='fchip'; bn.textContent=zh?'＋ 新語言':kmText('+ Ngôn ngữ mới');
       bn.onclick=()=>{                          // ô nhập ngay trên thanh, không dùng hộp thoại prompt
         const box=document.createElement('span'); box.className='newlang';
         const inp=document.createElement('input'); inp.type='text'; inp.spellcheck=false;
-        inp.placeholder=zh?'語言名稱，例：English':'Tên ngôn ngữ, vd: English';
-        const ok=document.createElement('button'); ok.className='fchip'; ok.style.fontWeight='600'; ok.textContent=zh?'指定':'Gán';
+        inp.placeholder=zh?'語言名稱，例：English':kmText('Tên ngôn ngữ, vd: English');
+        const ok=document.createElement('button'); ok.className='fchip'; ok.style.fontWeight='600'; ok.textContent=zh?'指定':kmText('Gán');
         const no=document.createElement('button'); no.className='fchip'; no.textContent='×';
         const go=()=>{ const v=inp.value.trim(); if(!v){ inp.focus(); return; }
           if(!allLangs().list.some(x=>x.k===langKey(v))) S.langList=(S.langList||[]).concat([v]);
@@ -5071,9 +5101,9 @@ function renderMap(){
         box.append(inp,ok,no); bn.replaceWith(box); inp.focus();
       };
       acts.appendChild(bn);
-      const bx=document.createElement('button'); bx.className='fchip'; bx.textContent=zh?'取消指定':'Bỏ gán';
+      const bx=document.createElement('button'); bx.className='fchip'; bx.textContent=zh?'取消指定':kmText('Bỏ gán');
       bx.onclick=()=>assign(''); acts.appendChild(bx);
-      const bc=document.createElement('button'); bc.className='fchip clear'; bc.textContent=(zh?'取消選取':'Bỏ chọn')+' ×';
+      const bc=document.createElement('button'); bc.className='fchip clear'; bc.textContent=(zh?'取消選取':kmText('Bỏ chọn'))+' ×';
       bc.onclick=()=>{ mapSel.clear(); svg.querySelectorAll('.seat.sel').forEach(x=>x.classList.remove('sel')); paintBar(); };
       acts.appendChild(bc);
     };
@@ -5131,7 +5161,7 @@ function renderMap(){
       const tot=it.m.length+it.f.length;
       const used=it.m.filter(n=>atSeat('m',n)).length+it.f.filter(n=>atSeat('f',n)).length;
       const parts=[]; if(it.f.length) parts.push('坤 '+rangeText(it.f)); if(it.m.length) parts.push('乾 '+rangeText(it.m));
-      const cnt = zh ? `已坐 ${used}/${tot}` : `đã ngồi ${used}/${tot}`;
+      const cnt = zh ? `已坐 ${used}/${tot}` : kmMsg("đã ngồi #/#", used, tot);
       return `<span class="li"><i style="background:${langColor(it.v)}"></i><b>${esc(it.v)}</b><span class="rg">${esc(parts.join(', '))}</span><span class="ct${used>=tot?' full':''}">${cnt}</span></span>`;
     }).join('');
     svgbox.appendChild(lg);
@@ -5140,7 +5170,7 @@ function renderMap(){
 
   if(lay.overflow){
     const w=document.createElement('p'); w.className='mapnote'; w.style.color='#8c241d';
-    w.textContent=zh?'空間不足，座位已自動縮排。':'Không gian không đủ, sơ đồ đã tự thu xếp lại.';
+    w.textContent=zh?'空間不足，座位已自動縮排。':kmText('Không gian không đủ, sơ đồ đã tự thu xếp lại.');
     svgbox.appendChild(w);
   }
   wrap.appendChild(svgbox);
@@ -5234,17 +5264,17 @@ document.querySelectorAll('[role=tablist]').forEach(list=>list.addEventListener(
 function doImport(replace){
   const ta=$('#regpaste'); const v=parseReg(ta.value);
   const note=$('#regpastenote'); const zh=S.lang==='zh';
-  if(!v.length){ note.textContent=zh?'讀不到資料。':'Không đọc được dữ liệu nào.'; return; }
+  if(!v.length){ note.textContent=zh?'讀不到資料。':kmText('Không đọc được dữ liệu nào.'); return; }
   snap();
   S.people = replace ? v : S.people.concat(v);
   ta.value='';
-  note.textContent = zh?`已匯入 ${v.length} 筆。`:`Đã nạp ${v.length} người.`;
+  note.textContent = zh?`已匯入 ${v.length} 筆。`:kmMsg("Đã nạp # người.", v.length);
   autoSeatCount(); renderReg(); upd();
 }
 function setPanel(hide,save){                    // ẩn/hiện bảng điều khiển bên trái, nhớ lựa chọn trên máy
   document.body.classList.toggle('nopanel',hide);
   const zh=S.lang==='zh', b=$('#bPanel');
-  const tip = hide ? (zh?'顯示控制面板':'Hiện bảng điều khiển') : (zh?'隱藏控制面板':'Ẩn bảng điều khiển');
+  const tip = hide ? (zh?'顯示控制面板':kmText('Hiện bảng điều khiển')) : (zh?'隱藏控制面板':kmText('Ẩn bảng điều khiển'));
   b.dataset.tip=tip; b.setAttribute('aria-label',tip);
   if(save){ try{ localStorage.setItem('ui.nopanel',hide?'1':'0'); }catch(e){} }
 }
@@ -5267,7 +5297,7 @@ $('#bRegImport').onclick=()=>doImport(false);
 $('#bRegReplace').onclick=()=>{
   if(!$('#regpaste').value.trim()){ doImport(true); return; }
   const onSheet=S.people.filter(p=>p.sid).length;
-  if(S.people.length && !askSure(`Danh sách hiện có ${S.people.length} người sẽ bị thay bằng dữ liệu vừa dán${onSheet?`, và ${onSheet} dòng trên Google Sheet sẽ bị xoá`:''}. Tiếp tục?`,
+  if(S.people.length && !askSure(kmMsg("Danh sách hiện có # người sẽ bị thay bằng dữ liệu vừa dán#. Tiếp tục?", S.people.length, onSheet?kmMsg(", và # dòng trên Google Sheet sẽ bị xoá",onSheet):''),
                                  `目前名單 ${S.people.length} 人將被取代${onSheet?`，試算表上的 ${onSheet} 列也會被刪除`:''}，確定繼續？`)) return;
   S.people.forEach(dropPerson); regSel.clear();
   doImport(true);
@@ -5276,9 +5306,9 @@ $('#bRegAdd').onclick=()=>{ snap(); S.people.push(newPerson()); renderReg(); upd
 $('#bRegXls').onclick=()=>exportRegXls(S.people);
 function exportRegXls(list){
   const zh=S.lang==='zh';
-  if(!list||!list.length){ toast(zh?'沒有可匯出的資料。':'Không có dòng nào để xuất.'); return; }
+  if(!list||!list.length){ toast(zh?'沒有可匯出的資料。':kmText('Không có dòng nào để xuất.')); return; }
   const H = zh ? ['座號','姓名','性別','經理代號','翻譯','教材','電話','組別','備註']
-               : ['Số ghế','Họ tên','Giới tính','GVCN','Phiên dịch','Tài liệu','Điện thoại','Tổ','Ghi chú'];
+               : [kmText('Số ghế'),kmText('Họ tên'),kmText('Giới tính'),kmText('GVCN'),kmText('Phiên dịch'),kmText('Tài liệu'),kmText('Điện thoại'),kmText('Tổ'),kmText('Ghi chú')];
   const COLS='ABCDEFGHI'; let rn=0; const rowsXml=[];
   const cellXml=(ci,v,st)=> (typeof v==='number')
     ? `<c r="${COLS[ci]}${rn}" s="${st}"><v>${v}</v></c>`
@@ -5288,7 +5318,7 @@ function exportRegXls(list){
   const BODY=[3,2,3,2,2,2,3,3,2];                // cột nào canh giữa, cột nào canh trái
   addRow(H,1,26);
   list.forEach(q=>addRow([
-    q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':'Nam'):q.sex==='f'?(zh?'坤':'Nữ'):''),
+    q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':kmText('Nam')):q.sex==='f'?(zh?'坤':kmText('Nữ')):''),
     q.gvcn||'', q.interp||'', q.doc||'', q.ph||'', q.team||'', q.note||''
   ],BODY,22));
   const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -5329,7 +5359,7 @@ function askSure(vi,zh){ return confirm(S.lang==='zh'?zh:vi); }
 $('#bRegClear').onclick=()=>{
   if(!S.people.length) return;
   const onSheet=S.people.filter(p=>p.sid).length;
-  if(!askSure(`Xoá toàn bộ ${S.people.length} người trong danh sách${onSheet?`, trong đó ${onSheet} người bị xoá khỏi cả Google Sheet`:''}. Tiếp tục?`,
+  if(!askSure(kmMsg("Xoá toàn bộ # người trong danh sách#. Tiếp tục?", S.people.length, onSheet?kmMsg(", trong đó # người bị xoá khỏi cả Google Sheet",onSheet):''),
               `確定清空名單共 ${S.people.length} 人${onSheet?`，其中 ${onSheet} 人將一併從試算表移除`:''}？`)) return;
   snap(); S.people.forEach(dropPerson); S.people=[]; regSel.clear(); renderReg(); upd();
 };
@@ -5339,14 +5369,14 @@ $('#bMapAuto').onclick=()=>{
   const skipped=S.people.filter(p=>!p.seat&&!p.sex).length;
   if(skipped) setTimeout(()=>toast(S.lang==='zh'
       ? `有 ${skipped} 人未填性別，未排座位。`
-      : `Còn ${skipped} người chưa rõ nam hay nữ nên chưa được xếp ghế.`),0);
+      : kmMsg("Còn # người chưa rõ nam hay nữ nên chưa được xếp ghế.", skipped)),0);
   todo.sort((a,b)=>(langKey(b.interp)?1:0)-(langKey(a.interp)?1:0));   // người cần dịch được xếp trước
   todo.forEach(p=>{ const k=autoSeatFor(p); if(k) p.seat=k; });
   renderReg(); upd();
 };
 $('#bMapClear').onclick=()=>{
   const n=S.people.filter(p=>p.seat).length; if(!n) return;
-  if(!askSure(`Bỏ số ghế của ${n} người đã xếp? Có thể bấm Hoàn tác để lấy lại.`,
+  if(!askSure(kmMsg("Bỏ số ghế của # người đã xếp? Có thể bấm Hoàn tác để lấy lại.", n),
               `確定清除 ${n} 人的座號？可按復原還原。`)) return;
   snap(); S.people.forEach(p=>p.seat=null); renderReg(); upd();
 };
@@ -5387,14 +5417,14 @@ Object.keys(S.room).forEach(k=>{
   el.addEventListener('change',()=>{
     const need=Math.ceil((S.room.altarH+S.room.podiumH+32)/10)*10;
     if(S.room.stageLength<need){ S.room.stageLength=need; refreshRoom(); renderMap();
-      toast(S.lang==='zh'?`舞台長已加大為 ${need} 公分。`:`Đã nới chiều dài sân khấu lên ${need} cm cho vừa hai ô.`); }
+      toast(S.lang==='zh'?`舞台長已加大為 ${need} 公分。`:kmMsg("Đã nới chiều dài sân khấu lên # cm cho vừa hai ô.", need)); }
   });
 });
 $('#bPodiumReset').onclick=()=>{ snap(); S.room.podiumX=null; S.room.podiumY=null; renderMap(); if(window.roomDiagUpdate) roomDiagUpdate(); };
 const ROOM_VVK={roomWidth:600,roomLength:1020,stageLength:260,wallMarginLeft:35,wallMarginRight:0,wallMarginBottom:115,
   altarW:300,altarH:50,podiumW:150,podiumH:100,altarX:null,altarY:null,podiumX:null,podiumY:null};   // phòng Võ Văn Kiệt
 $('#bRoomVVK').onclick=()=>{ snap(); Object.assign(S.room,ROOM_VVK); refreshRoom(); renderMap();
-  toast(S.lang==='zh'?'已恢復 VVK 場地尺寸':'Đã đưa phòng về số đo Võ Văn Kiệt'); };
+  toast(S.lang==='zh'?'已恢復 VVK 場地尺寸':kmText('Đã đưa phòng về số đo Võ Văn Kiệt')); };
 $('#bAltarReset').onclick=()=>{ snap(); S.room.altarX=null; S.room.altarY=null; renderMap(); if(window.roomDiagUpdate) roomDiagUpdate(); };
 function refreshRoom(){
   ensureStage();
@@ -5442,7 +5472,7 @@ function refreshRoom(){
       `<circle class="grip" r="7" fill="#fff" stroke="${col}" stroke-width="2.2"/>`;
     g.addEventListener('pointerdown',e=>{
       e.preventDefault(); e.stopPropagation();
-      drag={k,axis,sign,start:+S.room[k]||0,p0:axis==='x'?e.clientX:e.clientY,moved:false,s,label:zh()?cn:vi};
+      drag={k,axis,sign,start:+S.room[k]||0,p0:axis==='x'?e.clientX:e.clientY,moved:false,s,label:zh()?cn:kmText(vi)};
       g.classList.add('on'); tip(e);
       document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
     });
@@ -5482,8 +5512,8 @@ function refreshRoom(){
   function sdTip(ev){
     const R=S.room, o=sd.o, w=o==='A'?R.altarW:R.podiumW, h=o==='A'?R.altarH:R.podiumH;
     const g=stageGeom(+R.roomWidth||600,+R.stageLength||0,false)[o];
-    const t=zh()?`${SNAME[o][1]}：寬 ${w} × 深 ${h} cm`:`${SNAME[o][0]}: ngang ${w} × dọc ${h} cm`;
-    const sub=zh()?`距左牆 ${Math.round(g.x)} cm · 距前牆 ${Math.round(g.y)} cm`:`Cách tường trái ${Math.round(g.x)} cm · cách tường trước ${Math.round(g.y)} cm`;
+    const t=zh()?`${SNAME[o][1]}：寬 ${w} × 深 ${h} cm`:kmMsg("#: ngang # × dọc # cm", SNAME[o][0], w, h);
+    const sub=zh()?`距左牆 ${Math.round(g.x)} cm · 距前牆 ${Math.round(g.y)} cm`:kmMsg("Cách tường trái # cm · cách tường trước # cm", Math.round(g.x), Math.round(g.y));
     dragTip(ev,`<b>${t}</b><span>${sub}</span>`);
   }
   function sdDown(e,o,kind){
@@ -5533,7 +5563,7 @@ function refreshRoom(){
     alt.innerHTML=SL>20?stageSVG(W,SL,false):'';
     const sw=Math.max(0,(W-ml-mr)*s), sh=Math.max(0,(Ht-mb-SL)*s);
     at(q('.rdseat'),{x:X(ml),y:Y(SL),width:sw,height:sh});
-    const st=q('.rdseatt'); at(st,{x:X(ml)+sw/2,y:Y(SL)+sh/2+4}); st.textContent=sh>16&&sw>50?(zh()?'座位區':'Vùng ghế'):'';
+    const st=q('.rdseatt'); at(st,{x:X(ml)+sw/2,y:Y(SL)+sh/2+4}); st.textContent=sh>16&&sw>50?(zh()?'座位區':kmText('Vùng ghế')):'';
     const pos={roomWidth:['x',W,0,Ht], roomLength:['y',Ht,0,W], stageLength:['y',SL,0,W],
                wallMarginLeft:['x',ml,SL,Ht], wallMarginRight:['x',W-mr,SL,Ht], wallMarginBottom:['y',Ht-mb,0,W]};
     Object.entries(pos).forEach(([k,[ax,v,a,b]])=>{
@@ -5555,19 +5585,19 @@ function refreshRoom(){
         const body=document.createElementNS(NS,'rect');
         at(body,{x,y,width:Math.max(4,bw),height:Math.max(4,bh),fill:'transparent',stroke:col,'stroke-width':1.5,'stroke-dasharray':'4,3',class:'rdsb'});
         body.style.cursor='move';
-        const t1=document.createElementNS(NS,'title'); t1.textContent=zh()?`拖曳移動${SNAME[o][1]}`:`Kéo để dời ${SNAME[o][0]}`; body.appendChild(t1);
+        const t1=document.createElementNS(NS,'title'); t1.textContent=zh()?`拖曳移動${SNAME[o][1]}`:kmMsg("Kéo để dời #", SNAME[o][0]); body.appendChild(t1);
         body.addEventListener('pointerdown',e=>sdDown(e,o,'mv'));
         const gr=document.createElementNS(NS,'rect');
         at(gr,{x:x+bw-6,y:y+bh-6,width:12,height:12,rx:2,fill:'#fff',stroke:col,'stroke-width':2});
         gr.style.cursor='nwse-resize';
-        const t2=document.createElementNS(NS,'title'); t2.textContent=zh()?`拖曳調整${SNAME[o][1]}大小`:`Kéo để đổi kích thước ${SNAME[o][0]}`; gr.appendChild(t2);
+        const t2=document.createElementNS(NS,'title'); t2.textContent=zh()?`拖曳調整${SNAME[o][1]}大小`:kmMsg("Kéo để đổi kích thước #", SNAME[o][0]); gr.appendChild(t2);
         gr.addEventListener('pointerdown',e=>sdDown(e,o,'sz'));
         st2.append(body,gr);
       });
     }
     Object.entries(C).forEach(([k,o])=>{
       o.c.style.left=P[k][0]+'px'; o.c.style.top=P[k][1]+'px';
-      o.c.querySelector('.cap').textContent=zh()?o.cn:o.vi;
+      o.c.querySelector('.cap').textContent=zh()?o.cn:kmText(o.vi);
       if(document.activeElement!==o.inp) o.inp.value=S.room[k];
     });
   }
@@ -5723,7 +5753,9 @@ function regArrowNav(e,body){
 })();
 
 S.view=viewFromHash()||'map';                     // mặc định mở Sơ đồ: kéo tên vào ghế là cách dễ nhất                     // mở đúng màn hình ghi trên địa chỉ
+try{ const lang=localStorage.getItem('ui.language'); if(['vi','zh','km'].includes(lang)) S.lang=lang; }catch(e){}
 refreshFonts(); applyLang(); buildHeadList(); refreshControls(); refreshRoom();
+document.fonts.load('16px KhmerSiemreap','ខ្មែរ').then(()=>{render();renderMap()}).catch(()=>{});
 renderReg(); setView(S.view); render(); renderMap(); fit();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>render());
 restoreFonts();                                  // font đã nạp lần trước, lấy lại từ máy
@@ -5784,17 +5816,17 @@ restoreFonts();                                  // font đã nạp lần trư�
     const cap=box.querySelector('.cap'), pair=box.querySelector('.pair');
     const zh=S.lang==='zh'; pair.innerHTML='';
     document.querySelectorAll('#pdfmapopts .po').forEach(r=>r.classList.toggle('cur',r.dataset.k===key));
-    if(!$('#seatsvg')){ cap.textContent=''; pair.innerHTML='<div class="none">'+(zh?'請先開啟座位圖。':'Mở màn hình Sơ đồ để xem hình.')+'</div>'; return; }
+    if(!$('#seatsvg')){ cap.textContent=''; pair.innerHTML='<div class="none">'+(zh?'請先開啟座位圖。':kmText('Mở màn hình Sơ đồ để xem hình.'))+'</div>'; return; }
     const o=cur();
     if(!key){
-      cap.textContent = zh?'目前設定印出來的樣子：':'Bản in với các tuỳ chọn đang chọn:';
-      pair.appendChild(fig(o, zh?'目前設定':'Đang chọn')); return;
+      cap.textContent = zh?'目前設定印出來的樣子：':kmText('Bản in với các tuỳ chọn đang chọn:');
+      pair.appendChild(fig(o, zh?'目前設定':kmText('Đang chọn'))); return;
     }
-    const t=INFO[key][zh?'zh':'vi']; cap.textContent=t[0];
+    const t=INFO[key][zh?'zh':'vi'].map(kmText); cap.textContent=t[0];
     const on=Object.assign({},o), off=Object.assign({},o);
     if(key==='compact'){ on.stage=off.stage=true; }
     on[key]=true; off[key]=false;
-    pair.append(fig(on,(zh?'開：':'Bật: ')+t[1]), fig(off,(zh?'關：':'Tắt: ')+t[2]));
+    pair.append(fig(on,(zh?'開：':kmText('Bật: '))+t[1]), fig(off,(zh?'關：':kmText('Tắt: '))+t[2]));
   }
   window.PMPREV=k=>{ if(k===null) pinned=null; show(k===null?null:undefined); };
   document.querySelectorAll('#pdfmapopts .po').forEach(r=>{
@@ -5815,6 +5847,7 @@ restoreFonts();                                  // font đã nạp lần trư�
     const zh=S.lang==='zh';
     const cols=(typeof LANG_COLORS!=='undefined'?LANG_COLORS:['#e8912d','#2a9d8f']).slice(0,3)
       .map(c=>`<i style="background:${c}"></i>`).join('');
+    if(S.lang==='km') return `<h3>រៀបកៅអីតាមភាសា</h3><p>ជ្រើសកៅអីលើប្លង់ រួចចុចឈ្មោះភាសា។ បន្ថែមភាសាថ្មីបើចាំបាច់។</p><p>បំពេញភាសាបកប្រែក្នុងបញ្ជីចុះឈ្មោះ រួចចុចរៀបស្វ័យប្រវត្តិ។</p><button class="btn primary" id="lhOk">យល់ហើយ</button>`;
     return zh ? `
       <h3>依語言安排座位</h3>
       <p>班上有人需要翻譯時使用：為每種語言保留一區座位，讓聽同一種語言的人坐在一起，靠近翻譯人員。</p>
@@ -5860,7 +5893,7 @@ restoreFonts();                                  // font đã nạp lần trư�
   const pic=()=>`<svg viewBox="0 0 280 96" aria-hidden="true">
     <rect x="4" y="14" width="112" height="78" rx="2" fill="#fff" stroke="#888"/>
     <line x1="60" y1="14" x2="60" y2="92" stroke="#d1495b" stroke-dasharray="4 3"/>
-    <text x="60" y="9" font-size="10" text-anchor="middle" fill="#666">${S.lang==='zh'?'宣紙':'tờ sớ'}</text>
+    <text x="60" y="9" font-size="10" text-anchor="middle" fill="#666">${S.lang==='zh'?'宣紙':kmText('tờ sớ')}</text>
     <path d="M124 53h22" stroke="#888" stroke-width="1.5" marker-end="url(#ia)"/>
     <defs><marker id="ia" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#888"/></marker></defs>
     <rect x="154" y="10" width="56" height="80" rx="2" fill="#fff" stroke="#888"/>
@@ -5868,9 +5901,11 @@ restoreFonts();                                  // font đã nạp lần trư�
     <rect x="160" y="22" width="50" height="58" fill="#f3e9d8"/><rect x="218" y="22" width="50" height="58" fill="#f3e9d8"/>
     <text x="182" y="58" font-size="10" text-anchor="middle" fill="#666">A4</text>
     <text x="246" y="58" font-size="10" text-anchor="middle" fill="#666">A4</text></svg>`;
-  const html=()=> S.lang==='zh'
+  const html=()=> S.lang==='km'
+    ? `<h4>ចែកទំព័រជាពីរ</h4><p>បើម៉ាស៊ីនបោះពុម្ពប្រើបានតែក្រដាស A4 សូមបើកជម្រើសនេះ ដើម្បីបោះពុម្ពផ្នែកស្តាំ និងផ្នែកឆ្វេងលើក្រដាស A4 បញ្ឈរពីរសន្លឹក។</p>${pic()}<p>បោះពុម្ពក្នុងទំហំ 100% រួចភ្ជាប់សន្លឹកទាំងពីរតាមគែមកណ្ដាល។</p>`
+    : S.lang==='zh'
     ? `<h4>分成兩頁列印</h4><p>多數印表機只能印 A4。開啟後，一張宣紙會分成左右兩張直式 A4 來印。</p>${pic()}<p>印好後把兩張並排接起來，就是一張完整的宣紙。</p>`
-    : `<h4>Chia đôi trang để làm gì?</h4><p>Phần lớn máy in chỉ in được khổ A4. Bật mục này, một tờ sớ sẽ được tách thành hai trang A4 dọc, nửa trái và nửa phải.</p>${pic()}<p>In xong, ghép hai tờ cạnh nhau là được một tờ sớ hoàn chỉnh.</p>`;
+    : `<h4>Chia đôi trang để làm gì?</h4><p>Bật tùy chọn này để in tờ sớ trên hai tờ A4 dọc. Tờ thứ nhất là nửa phải, tờ thứ hai là nửa trái.</p>${pic()}<p>In ở tỷ lệ 100%, sau đó ghép hai nửa theo đường giữa để được tờ sớ hoàn chỉnh.</p>`;
   let pinned=false;
   function show(){
     tip.innerHTML=html(); tip.classList.add('on');
@@ -5880,6 +5915,7 @@ restoreFonts();                                  // font đã nạp lần trư�
     if(y+h>innerHeight-12) y=Math.max(12,r.top-h-8);
     tip.style.left=x+'px'; tip.style.top=y+'px';
   }
+  $('#lang').addEventListener('change',()=>{pinned=false;tip.classList.remove('on');tip.replaceChildren()});
   function hide(){ if(!pinned) tip.classList.remove('on'); }
   row.addEventListener('mouseenter',show);
   row.addEventListener('mouseleave',hide);
@@ -5893,83 +5929,83 @@ restoreFonts();                                  // font đã nạp lần trư�
 (()=>{
   const KEYS={map:'ui.tourDone',reg:'ui.tourRegDone',print:'ui.tourPrintDone',lang:'ui.langHelpDone'}; let tname='map';
   const REG=zh=>[
-      {sel:'#regdata', t:zh?'貼上名單':'Dán danh sách', b:zh?[
+      {sel:'#regdata', t:zh?'貼上名單':kmText('Dán danh sách'), b:zh?[
           ['📋','在 Excel 或 Google Sheet 選取整個表格，含標題列'],['⌨️','按 Ctrl+C → 貼到這個框'],['🏷️','標題可用：姓名、性別、翻譯']]
-        :[['📋','Mở Excel hoặc Google Sheet, chọn cả bảng, kể cả dòng tiêu đề'],['⌨️','Bấm Ctrl+C → dán vào ô này'],['🏷️','Tiêu đề nên có: Họ tên, Giới tính, Phiên dịch']]},
-      {sel:'#bRegImport', t:zh?'按「加入名單」':'Bấm Nạp thêm', b:zh?[
+        :[['📋',kmText('Mở Excel hoặc Google Sheet, chọn cả bảng, kể cả dòng tiêu đề')],['⌨️',kmText('Bấm Ctrl+C → dán vào ô này')],['🏷️',kmText('Tiêu đề nên có: Họ tên, Giới tính, Phiên dịch')]]},
+      {sel:'#bRegImport', t:zh?'按「加入名單」':kmText('Bấm Nạp thêm'), b:zh?[
           ['➕','加入名單：加到名單最後'],['♻️','全部取代：刪掉舊名單，換成新名單']]
-        :[['➕','Nạp thêm: thêm vào cuối danh sách'],['♻️','Thay toàn bộ: xoá danh sách cũ, thay bằng danh sách mới']]},
-      {sel:'#reghead', t:zh?'篩選，快速找人':'Lọc để tìm nhanh', b:zh?[
+        :[['➕',kmText('Nạp thêm: thêm vào cuối danh sách')],['♻️',kmText('Thay toàn bộ: xoá danh sách cũ, thay bằng danh sách mới')]]},
+      {sel:'#reghead', t:zh?'篩選，快速找人':kmText('Lọc để tìm nhanh'), b:zh?[
           ['🔘','全部／未掛號／已掛號'],['🔍','在搜尋框輸入姓名或經理代號'],['🏷️','按乾、坤、經理代號、翻譯、組別，可同時按多個'],['↩️','清除篩選：回到完整名單']]
-        :[['🔘','Tất cả / Chưa có số / Đã có số'],['🔍','Gõ tên hoặc GVCN vào ô Tìm'],['🏷️','Bấm Nam, Nữ, GVCN, Phiên dịch, Tổ để lọc, bấm nhiều nút cùng lúc được'],['↩️','Bỏ lọc: xem lại cả danh sách']]},
-      {sel:'#regscroll', t:zh?'填座位號':'Cho số ghế', b:zh?[
+        :[['🔘',kmText('Tất cả / Chưa có số / Đã có số')],['🔍',kmText('Gõ tên hoặc GVCN vào ô Tìm')],['🏷️',kmText('Bấm Nam, Nữ, GVCN, Phiên dịch, Tổ để lọc, bấm nhiều nút cùng lúc được')],['↩️',kmText('Bỏ lọc: xem lại cả danh sách')]]},
+      {sel:'#regscroll', t:zh?'填座位號':kmText('Cho số ghế'), b:zh?[
           ['🙋','學員到了'],['🪑','在「座位」欄輸入座位號']]
-        :[['🙋','Học viên đến'],['🪑','Gõ số ghế vào cột Số ghế của người đó']]},
-      {sel:'#viewseg button[data-view="map"]', t:zh?'或在座位圖拖曳':'Hoặc kéo thả ở Sơ đồ', b:zh?[
+        :[['🙋',kmText('Học viên đến')],['🪑',kmText('Gõ số ghế vào cột Số ghế của người đó')]]},
+      {sel:'#viewseg button[data-view="map"]', t:zh?'或在座位圖拖曳':kmText('Hoặc kéo thả ở Sơ đồ'), b:zh?[
           ['🗺️','想更直觀：打開「座位圖」'],['🖱️','把姓名拖到座位上']]
-        :[['🗺️','Muốn trực quan hơn: mở Sơ đồ'],['🖱️','Kéo tên → thả vào ghế']]}
+        :[['🗺️',kmText('Muốn trực quan hơn: mở Sơ đồ')],['🖱️',kmText('Kéo tên → thả vào ghế')]]}
   ];
   const MAP=zh=>[
-      {sel:'#grpSeats', enter:'room', t:zh?'第一步：準備場地':'Bước 1: Chuẩn bị phòng', b:zh?[
+      {sel:'#grpSeats', enter:'room', t:zh?'第一步：準備場地':kmText('Bước 1: Chuẩn bị phòng'), b:zh?[
           ['🪑','輸入乾道、坤道的座位數'],['📋','或按「套用」：照報名人數自動算'],['🔢','想自己分排：按「自行輸入排與座」']]
-        :[['🪑','Nhập số ghế nam và ghế nữ'],['📋','Hoặc bấm Áp dụng: lấy theo số người đã ghi danh'],['🔢','Muốn tự chia hàng: bấm Tự nhập hàng và ghế']]},
-      {sel:'#bSet', t:zh?'場地尺寸':'Kích thước phòng', b:zh?[
+        :[['🪑',kmText('Nhập số ghế nam và ghế nữ')],['📋',kmText('Hoặc bấm Áp dụng: lấy theo số người đã ghi danh')],['🔢',kmText('Muốn tự chia hàng: bấm Tự nhập hàng và ghế')]]},
+      {sel:'#bSet', t:zh?'場地尺寸':kmText('Kích thước phòng'), b:zh?[
           ['⚙️','按「設定」→「場地」'],['📐','在場地圖上拖曳線，或直接輸入數字：寬、長、留白、舞台'],['🛕','佛座、講台的大小也在這裡改']]
-        :[['⚙️','Bấm Cài đặt → Phòng'],['📐','Kéo các đường trên hình hoặc gõ số: ngang, dài, lề, sân khấu'],['🛕','Cỡ 佛座, 講台 cũng chỉnh ở đây']]},
-      {sel:['#bMapGuides','#mapsvgbox'], enter:'list', t:zh?'直接在座位圖上調整':'Chỉnh ngay trên sơ đồ', b:zh?[
+        :[['⚙️',kmText('Bấm Cài đặt → Phòng')],['📐',kmText('Kéo các đường trên hình hoặc gõ số: ngang, dài, lề, sân khấu')],['🛕','Cỡ 佛座, 講台 cũng chỉnh ở đây']]},
+      {sel:['#bMapGuides','#mapsvgbox'], enter:'list', t:zh?'直接在座位圖上調整':kmText('Chỉnh ngay trên sơ đồ'), b:zh?[
           ['📏','按「調整線」→ 拖曳紅色虛線：留白、走道、舞台'],['🔢','拖曳時會顯示實際尺寸（公分）'],['🛕','拖曳佛座、講台的角改大小，拖曳講台可移動']]
-        :[['📏','Bấm Đường chỉnh → kéo các đường đỏ đứt nét: lề, lối đi, sân khấu'],['🔢','Lúc kéo có hiện số đo thật (cm)'],['🛕','Kéo góc 佛座, 講台 để đổi cỡ, kéo 講台 để dời chỗ']]},
-      {sel:'#maplist', enter:'list', t:zh?'學員名單':'Danh sách học viên', b:zh?[
+        :[['📏',kmText('Bấm Đường chỉnh → kéo các đường đỏ đứt nét: lề, lối đi, sân khấu')],['🔢',kmText('Lúc kéo có hiện số đo thật (cm)')],['🛕','Kéo góc 佛座, 講台 để đổi cỡ, kéo 講台 để dời chỗ']]},
+      {sel:'#maplist', enter:'list', t:zh?'學員名單':kmText('Danh sách học viên'), b:zh?[
           ['✅','場地準備好了，接下來排學員'],['👥','尚未排座的學員在這裡'],['🎨','藍色是乾道，粉色是坤道'],['📥','名單空白：到「報名」貼上名單，或按左下角「登入」']]
-        :[['✅','Phòng xong rồi, giờ tới xếp học viên'],['👥','Người chưa có ghế nằm ở đây'],['🎨','Màu xanh là nam, màu hồng là nữ'],['📥','Nếu trống: dán danh sách ở màn hình Ghi danh, hoặc bấm Đăng nhập ở góc dưới bên trái']]},
-      {sel:'#mapsvgbox', t:zh?'拖曳姓名到座位':'Kéo tên vào ghế', b:zh?[
+        :[['✅',kmText('Phòng xong rồi, giờ tới xếp học viên')],['👥',kmText('Người chưa có ghế nằm ở đây')],['🎨',kmText('Màu xanh là nam, màu hồng là nữ')],['📥',kmText('Nếu trống: dán danh sách ở màn hình Ghi danh, hoặc bấm Đăng nhập ở góc dưới bên trái')]]},
+      {sel:'#mapsvgbox', t:zh?'拖曳姓名到座位':kmText('Kéo tên vào ghế'), b:zh?[
           ['🖱️','拖曳姓名 → 放到空座位'],['📱','手機：點姓名 → 再點座位'],['✨','想快一點：按「自動排座」']]
-        :[['🖱️','Kéo tên → thả vào ghế trống'],['📱','Điện thoại: chạm tên → chạm ghế'],['✨','Muốn nhanh: bấm Xếp tự động']]},
-      {sel:'#viewseg button[data-view="print"]', t:zh?'列印':'In ra', b:zh?[
+        :[['🖱️',kmText('Kéo tên → thả vào ghế trống')],['📱',kmText('Điện thoại: chạm tên → chạm ghế')],['✨',kmText('Muốn nhanh: bấm Xếp tự động')]]},
+      {sel:'#viewseg button[data-view="print"]', t:zh?'列印':kmText('In ra'), b:zh?[
           ['📄','打開「名單」看成品'],['🖨️','按上方的列印 → 列印或存成 PDF']]
-        :[['📄','Mở mục Danh sách để xem bản in'],['🖨️','Bấm nút In phía trên → in hoặc lưu PDF']],
+        :[['📄',kmText('Mở mục Danh sách để xem bản in')],['🖨️',kmText('Bấm nút In phía trên → in hoặc lưu PDF')]],
        w:zh?'📏 預設紙張 358 × 255 mm。各處的宣紙可能差幾毫米，請先量自己的紙；不同就到「設定 › 紙張 › 自訂」改。'
-           :'📏 Khổ giấy mặc định 358 × 255 mm. Giấy sớ mỗi nơi có thể lệch vài ly: đo tờ sớ của bạn, khác thì sửa ở Cài đặt › Khổ giấy › Tự nhập.'}
+           :kmText('📏 Khổ giấy mặc định 358 × 255 mm. Giấy sớ mỗi nơi có thể lệch vài ly: đo tờ sớ của bạn, khác thì sửa ở Cài đặt › Khổ giấy › Tự nhập.')}
   ];
   const PRINT=zh=>[
-      {sel:'#pagewrap', enter:'list', t:zh?'名單就是要印的宣紙':'Danh sách là bản sẽ in', b:zh?[
+      {sel:'#pagewrap', enter:'list', t:zh?'名單就是要印的宣紙':kmText('Danh sách là bản sẽ in'), b:zh?[
           ['📜','這張就是印出來的宣紙，姓名照排列好'],['🔄','姓名來自「報名」和「座位圖」，那邊改，這裡跟著改']]
-        :[['📜','Đây là tờ sớ sẽ in ra, tên xếp sẵn theo hàng'],['🔄','Tên lấy từ Ghi danh và Sơ đồ, sửa ở đó thì tờ này đổi theo']]},
-      {sel:['#tabs button[data-p="p-page"]','#p-page'], enter:'page', t:zh?'第 1 步：版面':'Bước 1: Bố cục', b:zh?[
+        :[['📜',kmText('Đây là tờ sớ sẽ in ra, tên xếp sẵn theo hàng')],['🔄',kmText('Tên lấy từ Ghi danh và Sơ đồ, sửa ở đó thì tờ này đổi theo')]]},
+      {sel:['#tabs button[data-p="p-page"]','#p-page'], enter:'page', t:zh?'第 1 步：版面':kmText('Bước 1: Bố cục'), b:zh?[
           ['📏','先量宣紙，到「設定 › 紙張」改尺寸（預設 358 × 255 mm）'],['✂️','印表機只能印 A4：打開「列印時分兩頁」→ 印兩張 A4 再拼起來'],['🧱','選每一段的欄數、邊距，右邊的宣紙跟著變']]
-        :[['📏','Đo tờ sớ thật, chỉnh ở Cài đặt › Khổ giấy (mặc định 358 × 255 mm)'],['✂️','Máy in chỉ in A4: bật Chia đôi trang → in 2 tờ A4 rồi ghép lại'],['🧱','Chọn số cột từng khoảng, lề, khoảng cách. Tờ sớ bên cạnh đổi theo']]},
-      {sel:['#tabs button[data-p="p-head"]','#p-head'], enter:'head', t:zh?'第 2 步：填標題':'Bước 2: Điền tiêu đề', b:zh?[
+        :[['📏',kmText('Đo tờ sớ thật, chỉnh ở Cài đặt › Khổ giấy (mặc định 358 × 255 mm)')],['✂️',kmText('Máy in chỉ in A4: bật Chia đôi trang → in 2 tờ A4 rồi ghép lại')],['🧱',kmText('Chọn số cột từng khoảng, lề, khoảng cách. Tờ sớ bên cạnh đổi theo')]]},
+      {sel:['#tabs button[data-p="p-head"]','#p-head'], enter:'head', t:zh?'第 2 步：填標題':kmText('Bước 2: Điền tiêu đề'), b:zh?[
           ['🕒','第一欄：時間'],['📍','第二欄：地點'],['🏷️','第三欄以後：其他標題內容'],['➕','在右邊宣紙上點一個標題欄 → 按「＋ 加一欄」或「× 刪除此欄」']]
-        :[['🕒','Cột 1: thời gian'],['📍','Cột 2: địa điểm'],['🏷️','Cột 3 trở đi: các nội dung tiêu đề khác'],['➕','Thêm hay bớt cột: bấm vào một cột tiêu đề trên tờ sớ → + Thêm cột hoặc × Xoá cột']]},
-      {sel:'#pagewrap', enter:'list', t:zh?'第 3 步：檢查宣紙':'Bước 3: Xem lại tờ sớ', b:zh?[
+        :[['🕒',kmText('Cột 1: thời gian')],['📍',kmText('Cột 2: địa điểm')],['🏷️',kmText('Cột 3 trở đi: các nội dung tiêu đề khác')],['➕',kmText('Thêm hay bớt cột: bấm vào một cột tiêu đề trên tờ sớ → + Thêm cột hoặc × Xoá cột')]]},
+      {sel:'#pagewrap', enter:'list', t:zh?'第 3 步：檢查宣紙':kmText('Bước 3: Xem lại tờ sớ'), b:zh?[
           ['👀','看一遍標題和姓名'],['✏️','哪裡要改，雙擊那一格直接改']]
-        :[['👀','Đọc lại tiêu đề và tên trên tờ'],['✏️','Chỗ nào cần sửa, bấm đúp vào ô đó để sửa ngay']]},
-      {sel:'#bPrint', t:zh?'列印':'In ra', b:zh?[
+        :[['👀',kmText('Đọc lại tiêu đề và tên trên tờ')],['✏️',kmText('Chỗ nào cần sửa, bấm đúp vào ô đó để sửa ngay')]]},
+      {sel:'#bPrint', t:zh?'列印':kmText('In ra'), b:zh?[
           ['🖨️','按「列印」→ 選好選項 → 開啟列印對話框'],['💡','第一次列印：點「第一次列印？看設定方法」']]
-        :[['🖨️','Bấm In → chọn tuỳ chọn → Mở hộp thoại in'],['💡','Lần đầu in: bấm "Lần đầu in? Xem cách cài đặt"']]},
-      {sel:'#bStats', t:zh?'班級統計':'Thống kê lớp', b:zh?[
+        :[['🖨️',kmText('Bấm In → chọn tuỳ chọn → Mở hộp thoại in')],['💡',kmText('Lần đầu in: bấm "Lần đầu in? Xem cách cài đặt"')]]},
+      {sel:'#bStats', t:zh?'班級統計':kmText('Thống kê lớp'), b:zh?[
           ['📊','按這裡印班級統計表，呈交上級']]
-        :[['📊','Bấm đây để in mẫu thống kê lớp nộp cấp trên']]}
+        :[['📊',kmText('Bấm đây để in mẫu thống kê lớp nộp cấp trên')]]}
   ];
   const LANG=zh=>[
-      {sel:'#langpanel', t:zh?'翻譯語言座位是什麼？':'Ghế theo ngôn ngữ để làm gì?', b:zh?[
+      {sel:'#langpanel', t:zh?'翻譯語言座位是什麼？':kmText('Ghế theo ngôn ngữ để làm gì?'), b:zh?[
           ['🎧','給需要聽翻譯的學員'],['🪑','先把幾個座位指定給一種語言，例如 English'],['✨','自動排座時，需要哪種翻譯的人就坐到那種語言的座位']]
-        :[['🎧','Dành cho học viên cần nghe phiên dịch'],['🪑','Gán sẵn vài ghế cho một tiếng, vd English'],['✨','Khi Xếp tự động, ai cần dịch tiếng nào sẽ ngồi đúng ghế tiếng đó']]},
-      {sel:'#langpanel .ladd', t:zh?'新增語言':'Thêm ngôn ngữ', b:zh?[
+        :[['🎧',kmText('Dành cho học viên cần nghe phiên dịch')],['🪑',kmText('Gán sẵn vài ghế cho một tiếng, vd English')],['✨',kmText('Khi Xếp tự động, ai cần dịch tiếng nào sẽ ngồi đúng ghế tiếng đó')]]},
+      {sel:'#langpanel .ladd', t:zh?'新增語言':kmText('Thêm ngôn ngữ'), b:zh?[
           ['⌨️','輸入語言名稱，例如 English'],['➕','按「新增」']]
-        :[['⌨️','Gõ tên tiếng, vd English'],['➕','Bấm Thêm']]},
-      {sel:'#langpanel .lsel', t:zh?'開始選座位':'Bật chọn ghế', b:zh?[
+        :[['⌨️',kmText('Gõ tên tiếng, vd English')],['➕',kmText('Bấm Thêm')]]},
+      {sel:'#langpanel .lsel', t:zh?'開始選座位':kmText('Bật chọn ghế'), b:zh?[
           ['👆','按這個按鈕，開始在座位圖上選座位']]
-        :[['👆','Bấm nút này để bắt đầu chọn ghế trên sơ đồ']]},
-      {sel:'#mapsvgbox', enter:'select', t:zh?'在座位圖上選座位':'Chọn ghế trên sơ đồ', b:zh?[
+        :[['👆',kmText('Bấm nút này để bắt đầu chọn ghế trên sơ đồ')]]},
+      {sel:'#mapsvgbox', enter:'select', t:zh?'在座位圖上選座位':kmText('Chọn ghế trên sơ đồ'), b:zh?[
           ['👆','點一個一個座位'],['🔲','或拖出一個框，一次選多個座位'],['🔴','選到的座位會亮起來']]
-        :[['👆','Chạm từng ghế'],['🔲','Hoặc kéo khung để chọn nhiều ghế cùng lúc'],['🔴','Ghế đã chọn sẽ sáng lên']]},
-      {sel:['#langbar','#mapsvgbox'], enter:'select', t:zh?'按語言名稱':'Bấm tên ngôn ngữ', b:zh?[
+        :[['👆',kmText('Chạm từng ghế')],['🔲',kmText('Hoặc kéo khung để chọn nhiều ghế cùng lúc')],['🔴',kmText('Ghế đã chọn sẽ sáng lên')]]},
+      {sel:['#langbar','#mapsvgbox'], enter:'select', t:zh?'按語言名稱':kmText('Bấm tên ngôn ngữ'), b:zh?[
           ['🏷️','座位圖上方會出現各語言'],['✅','按語言名稱 → 指定給選好的座位'],['⏹️','完成後按「完成選取」']]
-        :[['🏷️','Thanh trên sơ đồ hiện tên các tiếng'],['✅','Bấm tên tiếng → gán cho các ghế đã chọn'],['⏹️','Xong thì bấm "Xong, tắt chọn ghế"']]},
-      {sel:'#bMapAuto', t:zh?'自動排座':'Xếp tự động', b:zh?[
+        :[['🏷️',kmText('Thanh trên sơ đồ hiện tên các tiếng')],['✅',kmText('Bấm tên tiếng → gán cho các ghế đã chọn')],['⏹️',kmText('Xong thì bấm "Xong, tắt chọn ghế"')]]},
+      {sel:'#bMapAuto', t:zh?'自動排座':kmText('Xếp tự động'), b:zh?[
           ['📝','在「報名」的「翻譯」欄填語言'],['✨','按「自動排座」：需要翻譯的人先坐到該語言的座位'],['⚠️','坐錯語言座位的人會被標出來']]
-        :[['📝','Ở màn hình Ghi danh, điền cột Phiên dịch cho từng người'],['✨','Bấm Xếp tự động: người cần dịch được xếp vào ghế đúng tiếng trước'],['⚠️','Ai ngồi sai ghế tiếng sẽ được đánh dấu để bạn thấy']]}
+        :[['📝',kmText('Ở màn hình Ghi danh, điền cột Phiên dịch cho từng người')],['✨',kmText('Bấm Xếp tự động: người cần dịch được xếp vào ghế đúng tiếng trước')],['⚠️',kmText('Ai ngồi sai ghế tiếng sẽ được đánh dấu để bạn thấy')]]}
   ];
   const steps=()=>{ const zh=S.lang==='zh'; return tname==='reg'?REG(zh):tname==='lang'?LANG(zh):tname==='print'?PRINT(zh):MAP(zh); };
   const find=sel=>{ for(const q of [].concat(sel)){ const el=document.querySelector(q); if(el){ const r=el.getBoundingClientRect(); if(r.width>4&&r.height>4) return el; } } return null; };
@@ -6047,15 +6083,15 @@ restoreFonts();                                  // font đã nạp lần trư�
     else { p=document.createElement('p'); p.textContent=st.d||''; }
     const tb=document.createElement('div'); tb.className='tb';
     const n=document.createElement('span'); n.className='n'; n.textContent=`${i+1}/${all.length}`;
-    const sk=document.createElement('button'); sk.textContent=zh?'略過':'Bỏ qua'; sk.onclick=end;
+    const sk=document.createElement('button'); sk.textContent=zh?'略過':kmText('Bỏ qua'); sk.onclick=end;
     const go=document.createElement('button'); go.className='go';
-    go.textContent= i<all.length-1 ? (zh?'下一步':'Tiếp') : (zh?'開始使用':'Bắt đầu');
+    go.textContent= i<all.length-1 ? (zh?'下一步':kmText('Tiếp')) : (zh?'開始使用':kmText('Bắt đầu'));
     go.onclick=()=>{ if(i<all.length-1){ i++; show(); } else end(); };
     tb.append(n); if(i<all.length-1) tb.append(sk); tb.append(go);
     box.append(fl,h);
     if(window.DEMO&&i===0){ const dm=document.createElement('div'); dm.className='demo';
       dm.textContent=zh?'🧪 名單是空的，先用幾個示範姓名說明。關閉說明後會自動刪除，不會存到試算表。'
-                       :'🧪 Danh sách đang trống nên app dùng vài tên mẫu để minh hoạ. Tắt hướng dẫn là tự xoá, không lưu lên Sheet.';
+                       :kmText('🧪 Danh sách đang trống nên app dùng vài tên mẫu để minh hoạ. Tắt hướng dẫn là tự xoá, không lưu lên Sheet.');
       box.append(dm); }
     box.append(p);
     { const el=find(st.sel); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'}); }
@@ -6086,8 +6122,8 @@ restoreFonts();                                  // font đã nạp lần trư�
   // "Ghế theo ngôn ngữ": cách dùng chạy từng bước, thay cho cửa sổ nhiều chữ
   window.LANGHELP=firstOnly=>{ if(firstOnly&&seen('lang')) return; setTimeout(()=>start('lang'),0); };
   const lh=$('#bLangHelp'); if(lh) lh.onclick=e=>{ e.preventDefault(); e.stopPropagation(); start('lang'); };
-  const paintBt=()=>{ const t=bt&&bt.querySelector('.tl'); if(t) t.textContent=S.lang==='zh'?' 說明':' Hướng dẫn';
-    const x=lh&&lh.querySelector('.tx'); if(x) x.textContent=S.lang==='zh'?'一步一步看說明':'Xem cách dùng từng bước'; };
+  const paintBt=()=>{ if(box) show(); const t=bt&&bt.querySelector('.tl'); if(t) t.textContent=S.lang==='zh'?' 說明':kmText(' Hướng dẫn');
+    const x=lh&&lh.querySelector('.tx'); if(x) x.textContent=S.lang==='zh'?'一步一步看說明':kmText('Xem cách dùng từng bước'); };
   paintBt(); const lg=$('#lang'); if(lg) lg.addEventListener('change',()=>setTimeout(paintBt,0));
   // lần đầu vào Ghi danh hay Sơ đồ thì tự hiện hướng dẫn của màn hình đó
   const firstVisit=()=>{ const v=S.view; if(box||!(v in KEYS)||seen(v)) return; start(v); };
@@ -6178,7 +6214,7 @@ document.getElementById('mapview').addEventListener('touchstart',e=>{
     pickedId=q.id; markOff(q.sex);
     chip.classList.add('lifted');
     ghost=document.createElement('div'); ghost.className='touchghost';
-    ghost.textContent=q.name||(S.lang==='zh'?'（未填姓名）':'(chưa có tên)');
+    ghost.textContent=q.name||(S.lang==='zh'?'（未填姓名）':kmText('(chưa có tên)'));
     document.body.appendChild(ghost);
     move(); raf=requestAnimationFrame(autoScroll);
   }
@@ -6306,22 +6342,22 @@ function show(st,main,sub){
 function paintLabels(){
   const a=$('#bAcct'), an=$('#acctName');
   if(an){
-    an.textContent = ME ? ME.name : T('Đăng nhập','登入');
+    an.textContent = ME ? ME.name : T(kmText('Đăng nhập'),'登入');
     a.classList.toggle('anon',!ME);
-    a.title = ME ? T('Tài khoản và đồng bộ Google Sheet','帳號與試算表同步')
-                 : T('Đăng nhập bằng mã được cấp','使用發給您的代碼登入');
+    a.title = ME ? T(kmText('Tài khoản và đồng bộ Google Sheet'),'帳號與試算表同步')
+                 : T(kmText('Đăng nhập bằng mã được cấp'),'使用發給您的代碼登入');
   }
   const r=$('#acctRole');
   if(r){ r.style.display=ME?'':'none'; if(ME){ r.textContent=ME.role; r.dataset.r=ME.role; } }
   const lb=(sel,t)=>{ const e=$(sel); if(e) e.querySelector('.lb').textContent=t; };
-  lb('#amPull',T('Tải từ Sheet','從試算表載入'));
-  lb('#amPush',T('Ghi lên Sheet','寫回試算表'));
-  lb('#amSwitch',ME?T('Đổi người dùng','更換使用者'):T('Đăng nhập','登入'));
-  lb('#amOut',T('Đăng xuất','登出'));
+  lb('#amPull',T(kmText('Tải từ Sheet'),'從試算表載入'));
+  lb('#amPush',T(kmText('Ghi lên Sheet'),'寫回試算表'));
+  lb('#amSwitch',ME?T(kmText('Đổi người dùng'),'更換使用者'):T(kmText('Đăng nhập'),'登入'));
+  lb('#amOut',T(kmText('Đăng xuất'),'登出'));
   const out=$('#amOut'); if(out) out.style.display=ME?'':'none';
   const note=$('#amNote');
   if(note) note.textContent = ME
-    ? T('Không lưu gì trên máy này, đóng web là mất.','本機不留資料，關閉網頁即清除。')
+    ? T(kmText('Không lưu gì trên máy này, đóng web là mất.'),'本機不留資料，關閉網頁即清除。')
     : '';
 }
 window.gsRelang=()=>{ paintLabels(); if(GS.last) show(GS.last.st,GS.last.main,GS.last.sub); };
@@ -6330,8 +6366,8 @@ const norm=v=>{ const n=parseInt(String(v==null?'':v).replace(/\D/g,''),10); ret
 /* ---------- gọi máy chủ, có hạn chờ ---------- */
 const PREVIEW=/(^|\.)githack\.com$/.test(location.hostname);   // bản xem thử trên web: không đụng Google Sheet thật
 async function call(body){
-  if(PREVIEW) throw GsErr('Bản xem thử không nối Google Sheet thật, nên không đăng nhập được','預覽版不連接正式的 Google 試算表，無法登入');
-  if(!GS_URL) throw GsErr('Chưa cài link Apps Script (GS_URL)','尚未設定 Apps Script 連結（GS_URL）');
+  if(PREVIEW) throw GsErr(kmText('Bản xem thử không nối Google Sheet thật, nên không đăng nhập được'),'預覽版不連接正式的 Google 試算表，無法登入');
+  if(!GS_URL) throw GsErr(kmText('Chưa cài link Apps Script (GS_URL)'),'尚未設定 Apps Script 連結（GS_URL）');
   const ctl=new AbortController();
   const timer=setTimeout(()=>ctl.abort(),REQ_MS);
   let r;
@@ -6340,8 +6376,8 @@ async function call(body){
       body:JSON.stringify(Object.assign({sess:SESS},body))});
   }catch(e){
     throw (e&&e.name==='AbortError')
-      ? GsErr('Máy chủ không trả lời trong 20 giây','伺服器 20 秒未回應')
-      : GsErr('Không gọi được máy chủ','無法連線到伺服器');
+      ? GsErr(kmText('Máy chủ không trả lời trong 20 giây'),'伺服器 20 秒未回應')
+      : GsErr(kmText('Không gọi được máy chủ'),'無法連線到伺服器');
   }finally{ clearTimeout(timer); }
 
   const txt=await r.text(); let d;
@@ -6349,12 +6385,12 @@ async function call(body){
   catch(e){
     const doc=new DOMParser().parseFromString(txt,'text/html');
     const t=(doc.body?doc.body.innerText:'').replace(/\s+/g,' ').trim().slice(0,160);
-    throw GsErr('Google trả về trang lỗi','Google 回傳錯誤頁面',' (HTTP '+r.status+'): '+(t||doc.title||'?'));
+    throw GsErr(kmText('Google trả về trang lỗi'),'Google 回傳錯誤頁面',' (HTTP '+r.status+'): '+(t||doc.title||'?'));
   }
   if(!d.ok){
     const m=String(d.error||'');
     const err = SERVER_ERR[m] ? GsErr(m,SERVER_ERR[m])
-      : (m.match(/^Không thấy trang tính "(.*)"$/) ? GsErr(m,`找不到工作表「${RegExp.$1}」`) : GsErr(m||'Lỗi không rõ',m||'未知錯誤'));
+      : (m.match(/^Không thấy trang tính "(.*)"$/) ? GsErr(m,`找不到工作表「${RegExp.$1}」`) : GsErr(m||kmText('Lỗi không rõ'),m||'未知錯誤'));
     if(KILL.test(m)) err.kill=m;
     throw err;
   }
@@ -6396,43 +6432,43 @@ function applyRole(r){
 }
 function killSession(msg){
   SESS=''; ME=null; setRole('viewer'); paintLabels();
-  toast(T('Mất quyền ghi: ','已失去寫入權限：')+msg);
+  toast(T(kmText('Mất quyền ghi: '),'已失去寫入權限：')+msg);
 }
 
 /* ---------- đăng xuất ---------- */
 function logout(){
   const w=pendingWork();
   const n=w.changes.length+w.edits.length+w.added.length+w.del.length;
-  if(n&&!confirm(T(`Còn ${n} thay đổi chưa ghi lên Sheet. Đăng xuất và bỏ luôn?`,
+  if(n&&!confirm(T(kmMsg("Còn # thay đổi chưa ghi lên Sheet. Đăng xuất và bỏ luôn?", n),
                    `還有 ${n} 項變更尚未寫回試算表，仍要登出並捨棄嗎？`))) return;
   SESS=''; ME=null; GS.map=null; GS.head=null; GS.ver=''; GS.lastPull=0; GS.lastVer=0;
   setRole('local'); paintLabels();
-  show('',()=>T('Chưa đăng nhập','尚未登入'),()=>T('Bấm "Đăng nhập" để nhập mã','請按「登入」輸入代碼'));
+  show('',()=>T(kmText('Chưa đăng nhập'),'尚未登入'),()=>T(kmText('Bấm "Đăng nhập" để nhập mã'),'請按「登入」輸入代碼'));
 }
 
 /* ---------- đăng nhập ---------- */
 if(PREVIEW){                                     // dải báo bản xem thử
   const b=document.createElement('div'); b.id='previewbar';
-  b.textContent=T('Bản xem thử: chỉ để xem cách dùng. Không nối Google Sheet thật, nút Đăng nhập không có tác dụng.',
+  b.textContent=T(kmText('Bản xem thử: chỉ để xem cách dùng. Không nối Google Sheet thật, nút Đăng nhập không có tác dụng.'),
                   '預覽版：僅供試用。不連接正式的 Google 試算表，登入按鈕無效。');
   document.body.appendChild(b); document.body.classList.add('haspreview');
 }
 async function login(){
-  const code=prompt(T('Nhập mã đăng nhập (chỉ dùng cho lần mở này, không lưu trên máy):',
+  const code=prompt(T(kmText('Nhập mã đăng nhập (chỉ dùng cho lần mở này, không lưu trên máy):'),
                       '請輸入登入碼（僅用於本次，不儲存在本機）：'),'');
   if(!code||!code.trim()) return;
-  show('busy',()=>T('Đang kiểm tra mã…','正在驗證代碼…'));
+  show('busy',()=>T(kmText('Đang kiểm tra mã…'),'正在驗證代碼…'));
   try{
     const d=await call({action:'login',code:code.trim()});
     SESS=d.sess; ME={name:d.name,role:d.role};
     GS.ver=d.ver||''; GS.map=null; GS.lastPull=0; GS.lastVer=0;
     setRole(d.role); paintLabels();
-    if(d.replaced) toast(T('Mã này vừa được dùng ở máy khác, máy đó đã chuyển sang chỉ xem.',
+    if(d.replaced) toast(T(kmText('Mã này vừa được dùng ở máy khác, máy đó đã chuyển sang chỉ xem.'),
                            '此代碼剛在其他裝置登入，該裝置已轉為唯讀。'));
-    show('busy',()=>T('Đã đăng nhập. Đang tải danh sách…','已登入，正在載入名單…'));
+    show('busy',()=>T(kmText('Đã đăng nhập. Đang tải danh sách…'),'已登入，正在載入名單…'));
     pull(true);
   }catch(e){
-    show('err',()=>T('Không đăng nhập được','登入失敗'),()=>errMsg(e));
+    show('err',()=>T(kmText('Không đăng nhập được'),'登入失敗'),()=>errMsg(e));
     toast(errMsg(e));
   }
 }
@@ -6455,19 +6491,19 @@ async function pull(manual){
   if(GS.busy||!SESS) return;
   if(GS.hold){
     if(!manual) return;
-    if(!confirm(T('Đang xem danh sách của phiên cũ. Bỏ danh sách này và tải danh sách hiện tại từ Sheet?',
+    if(!confirm(T(kmText('Đang xem danh sách của phiên cũ. Bỏ danh sách này và tải danh sách hiện tại từ Sheet?'),
                   '目前顯示的是舊工作檔的名單。要捨棄並從試算表載入現有名單嗎？'))){ showHold(); return; }
     GS.hold=false; S.people=[]; window.DELQ.length=0; undo.length=0; DRV=null; paintDrv();
   }
   GS.busy=true;
-  if(manual) show('busy',()=>T('Đang tải từ Sheet…','正在從試算表載入…'));
+  if(manual) show('busy',()=>T(kmText('Đang tải từ Sheet…'),'正在從試算表載入…'));
   try{
     const d=await call({action:'list'});
     const head=d.head.map((h,i)=>(i===d.seatCol||i===d.idCol)?'':h);
     const map=mapHeader(head,true);
     if(!map){
-      const got=head.filter(Boolean).join(' | ')||'(trống)';
-      throw GsErr('Dòng 1 của Sheet chưa có cột Họ tên','試算表第 1 列找不到姓名欄',' — '+got);
+      const got=head.filter(Boolean).join(' | ')||kmText('(trống)');
+      throw GsErr(kmText('Dòng 1 của Sheet chưa có cột Họ tên'),'試算表第 1 列找不到姓名欄',' — '+got);
     }
     GS.head=d.head; GS.map=map; GS.lastPull=Date.now(); GS.ver=d.ver||GS.ver;
     if(d.role&&ME&&d.role!==ME.role){ ME.role=d.role; setRole(d.role); paintLabels(); }
@@ -6512,20 +6548,20 @@ async function pull(manual){
     if(JSON.stringify(S.people)===before){ undo.pop(); }
     else { autoSeatCount(); renderReg(); upd(); }
     const at=hhmm(), n=S.people.length;
-    const sub=()=>{ const a=[T(`${n} người`,`共 ${n} 人`)];
-      if(add) a.push(T(`thêm ${add}`,`新增 ${add}`));
-      if(join) a.push(T(`gộp ${join} trùng tên`,`合併 ${join} 筆同名`));
-      if(gone) a.push(T(`bỏ ${gone} (đã xoá trên Sheet)`,`移除 ${gone}（試算表已刪除）`));
-      if(clash) a.push(T(`${clash} số ghế trùng, cần xếp lại`,`${clash} 個座號重複，需重新排位`));
+    const sub=()=>{ const a=[T(kmMsg("# người", n),`共 ${n} 人`)];
+      if(add) a.push(T(kmMsg("thêm #", add),`新增 ${add}`));
+      if(join) a.push(T(kmMsg("gộp # trùng tên", join),`合併 ${join} 筆同名`));
+      if(gone) a.push(T(kmMsg("bỏ # (đã xoá trên Sheet)", gone),`移除 ${gone}（試算表已刪除）`));
+      if(clash) a.push(T(kmMsg("# số ghế trùng, cần xếp lại", clash),`${clash} 個座號重複，需重新排位`));
       return a.join(' · '); };
-    const main=()=>T(`Đã tải lúc ${at}`,`${at} 已載入`);
+    const main=()=>T(kmMsg("Đã tải lúc #", at),`${at} 已載入`);
     show('ok',main,sub);
     if(manual&&(add||gone||clash||join)) toast(main()+' · '+sub());
   }catch(e){
     if(e.kill) killSession(errMsg(e));
     else{
-      show('err',()=>T('Không tải được','無法載入'),()=>errMsg(e));
-      if(manual) toast(T('Không tải được: ','無法載入：')+errMsg(e));
+      show('err',()=>T(kmText('Không tải được'),'無法載入'),()=>errMsg(e));
+      if(manual) toast(T(kmText('Không tải được: '),'無法載入：')+errMsg(e));
     }
   }
   finally{ GS.busy=false; }
@@ -6546,12 +6582,12 @@ function pendingWork(){
 async function push(manual){
   if(window.DEMO) return;
   if(GS.busy||!mayWrite()) return;
-  if(GS.hold){ if(manual) toast(T('Đang xem phiên cũ nên không ghi lên Sheet.','正在檢視舊工作檔，不會寫回試算表。')); return; }
+  if(GS.hold){ if(manual) toast(T(kmText('Đang xem phiên cũ nên không ghi lên Sheet.'),'正在檢視舊工作檔，不會寫回試算表。')); return; }
   const w=pendingWork();
   const cnt=w.changes.length+w.edits.length+w.added.length+w.del.length;
-  if(!cnt){ if(manual) toast(T('Không có thay đổi nào cần ghi.','沒有需要寫回的變更。')); return; }
+  if(!cnt){ if(manual) toast(T(kmText('Không có thay đổi nào cần ghi.'),'沒有需要寫回的變更。')); return; }
   GS.busy=true;
-  show('busy',()=>T(`Đang ghi ${cnt} thay đổi…`,`正在寫回 ${cnt} 項變更…`));
+  show('busy',()=>T(kmMsg("Đang ghi # thay đổi…", cnt),`正在寫回 ${cnt} 項變更…`));
   try{
     const d=await call({action:'save',
       changes:w.changes.map(c=>({id:c.id,seat:c.seat})),
@@ -6567,15 +6603,15 @@ async function push(manual){
     w.del.forEach(id=>{ const i=window.DELQ.indexOf(id); if(i>=0) window.DELQ.splice(i,1); });
     GS.ver=d.ver||GS.ver;
     const at=hhmm(), miss=d.missing.length;
-    const main=()=>T(`Đã ghi lúc ${at}`,`${at} 已寫回`);
-    const sub=miss?()=>T(`${miss} người không còn trên Sheet`,`${miss} 人已不在試算表`):null;
+    const main=()=>T(kmMsg("Đã ghi lúc #", at),`${at} 已寫回`);
+    const sub=miss?()=>T(kmMsg("# người không còn trên Sheet", miss),`${miss} 人已不在試算表`):null;
     show('ok',main,sub);
     if(manual) toast(main()+(sub?' · '+sub():''));
   }catch(e){
     if(e.kill) killSession(errMsg(e));
     else{
-      show('err',()=>T('Chưa ghi được, sẽ thử lại','尚未寫回，稍後自動重試'),()=>errMsg(e));
-      if(manual) toast(T('Chưa ghi được: ','尚未寫回：')+errMsg(e));
+      show('err',()=>T(kmText('Chưa ghi được, sẽ thử lại'),'尚未寫回，稍後自動重試'),()=>errMsg(e));
+      if(manual) toast(T(kmText('Chưa ghi được: '),'尚未寫回：')+errMsg(e));
     }
   }
   finally{ GS.busy=false; }
@@ -6612,50 +6648,50 @@ const drvClose=()=>dmask.classList.remove('on');
 function paintDrv(){ if(DRV) curFile=''; window.drvName=DRV?DRV.name:''; paintFileMenu(); }
 window.drvForget=()=>{ DRV=null; window.drvName=''; };   // mở tệp khác thì quên tệp Drive cũ, khỏi ghi đè nhầm
 function showHold(){
-  show('',()=>T('Đang xem phiên cũ, đã ngừng đồng bộ','正在檢視舊工作檔，已暫停同步'),
-          ()=>T('Bấm "Tải từ Sheet" để về danh sách hiện tại','按「從試算表載入」回到現有名單'));
+  show('',()=>T(kmText('Đang xem phiên cũ, đã ngừng đồng bộ'),'正在檢視舊工作檔，已暫停同步'),
+          ()=>T(kmText('Bấm "Tải từ Sheet" để về danh sách hiện tại'),'按「從試算表載入」回到現有名單'));
 }
 function drvErr(e,vi,cn){
   if(e.kill){ killSession(errMsg(e)); return; }
   const old=/Không hiểu yêu cầu/.test(e.message||'');
-  toast(T(vi,cn)+(old?T('máy chủ chưa cập nhật Code.gs mới.','伺服器尚未更新 Code.gs。'):errMsg(e)));
+  toast(T(vi,cn)+(old?T(kmText('máy chủ chưa cập nhật Code.gs mới.'),'伺服器尚未更新 Code.gs。'):errMsg(e)));
 }
 async function drvReady(){                             // chưa đăng nhập thì hỏi mã trước
   $('#filepop').classList.remove('on');
   if(!SESS) await login();
   if(!SESS) return false;
-  if(ME.role!=='admin'){ toast(T('Chỉ quản trị mới lưu và mở phiên trên Drive.','只有管理員可以使用 Drive 工作檔。')); return false; }
+  if(ME.role!=='admin'){ toast(T(kmText('Chỉ quản trị mới lưu và mở phiên trên Drive.'),'只有管理員可以使用 Drive 工作檔。')); return false; }
   return true;
 }
 $('#bDrvSave').onclick=async()=>{
   const text=JSON.stringify(S,null,2);                 // chụp trước khi đăng nhập, vì đăng nhập xong danh sách sẽ gộp với Sheet
   if(!await drvReady()) return;
-  let n=prompt(T('Đặt tên phiên lưu trên Drive:','Drive 工作檔名稱：'),(DRV?DRV.name:defName()).replace(/\.json$/i,''));
+  let n=prompt(T(kmText('Đặt tên phiên lưu trên Drive:'),'Drive 工作檔名稱：'),(DRV?DRV.name:defName()).replace(/\.json$/i,''));
   if(n===null||!(n=n.trim())) return;
   const body={action:'fput',name:n,text,id:DRV?DRV.id:'',t:DRV?DRV.t:0};
-  toast(T('Đang lưu lên Drive…','正在存到 Drive…'));
+  toast(T(kmText('Đang lưu lên Drive…'),'正在存到 Drive…'));
   try{
     let d=await call(body);
     if(d.exists){
-      if(!confirm(T(`Trên Drive đã có ${d.name}, sửa lúc ${fmtT(d.t)}. Ghi đè?`,`Drive 上已有 ${d.name}（${fmtT(d.t)} 修改）。要覆寫嗎？`))) return;
+      if(!confirm(T(kmMsg("Trên Drive đã có #, sửa lúc #. Ghi đè?", d.name, fmtT(d.t)),`Drive 上已有 ${d.name}（${fmtT(d.t)} 修改）。要覆寫嗎？`))) return;
       d=await call(Object.assign(body,{force:true}));
     }
     DRV={id:d.id,name:d.name,t:d.t}; paintDrv();
-    toast(T('Đã lưu lên Drive: ','已存到 Drive：')+d.name);
-  }catch(e){ drvErr(e,'Chưa lưu được: ','尚未儲存：'); }
+    toast(T(kmText('Đã lưu lên Drive: '),'已存到 Drive：')+d.name);
+  }catch(e){ drvErr(e,kmText('Chưa lưu được: '),'尚未儲存：'); }
 };
 function drvBox(title,sub){
-  $('#dtitle').textContent=title; $('#ddir').textContent=sub; $('#dClose').textContent=T('Đóng','關閉');
+  $('#dtitle').textContent=title; $('#ddir').textContent=sub; $('#dClose').textContent=T(kmText('Đóng'),'關閉');
   const box=$('#dlist'); box.innerHTML=''; dmask.classList.add('on'); return box;
 }
 function drvNote(box,t){ box.innerHTML=''; const p=document.createElement('p'); p.className='fnone'; p.textContent=t; box.appendChild(p); }
 $('#bDrvOpen').onclick=async()=>{
   if(!await drvReady()) return;
-  const box=drvBox(T('Mở phiên từ Drive','從 Drive 開啟工作檔'),T('Thư mục: Văn Thư','資料夾：Văn Thư'));
-  drvNote(box,T('Đang tải…','載入中…'));
+  const box=drvBox(T(kmText('Mở phiên từ Drive'),'從 Drive 開啟工作檔'),T(kmText('Thư mục: Văn Thư'),'資料夾：Văn Thư'));
+  drvNote(box,T(kmText('Đang tải…'),'載入中…'));
   try{
     const d=await call({action:'flist'});
-    if(!d.files.length){ drvNote(box,T('Chưa có phiên nào trên Drive.','Drive 上還沒有工作檔。')); return; }
+    if(!d.files.length){ drvNote(box,T(kmText('Chưa có phiên nào trên Drive.'),'Drive 上還沒有工作檔。')); return; }
     box.innerHTML='';
     d.files.forEach(f=>{
       const b=document.createElement('button'); b.className='frow'+(DRV&&DRV.id===f.id?' cur':'');
@@ -6663,28 +6699,28 @@ $('#bDrvOpen').onclick=async()=>{
       const t=document.createElement('span'); t.className='ft'; t.textContent=fmtT(f.t);
       b.append(n,t); b.onclick=()=>drvAsk(f); box.appendChild(b);
     });
-  }catch(e){ drvClose(); drvErr(e,'Không mở được: ','無法開啟：'); }
+  }catch(e){ drvClose(); drvErr(e,kmText('Không mở được: '),'無法開啟：'); }
 };
 function drvAsk(f){                                    // chọn lấy cả danh sách cũ hay chỉ bố cục
   const box=drvBox(f.name.replace(/\.json$/i,''),fmtT(f.t));
   const opt=(a,b,fn)=>{ const x=document.createElement('button'); x.className='dopt';
     const h=document.createElement('b'), s=document.createElement('span'); h.textContent=a; s.textContent=b;
     x.append(h,s); x.onclick=fn; box.appendChild(x); };
-  opt(T('Chỉ lấy bố cục','只套用版面'),
-      T('Giữ danh sách và số ghế hiện tại, lấy phòng, khổ giấy, tiêu đề, nguyện văn trong tệp.','保留目前名單與座號，套用檔案中的場地、紙張、表頭與愿文。'),()=>drvOpen(f,false));
-  opt(T('Mở trọn phiên cũ','完整開啟舊工作檔'),
-      T('Hiện cả danh sách lúc lưu và tạm ngừng đồng bộ với Sheet.','連同當時名單一併開啟，並暫停與試算表同步。'),()=>drvOpen(f,true));
+  opt(T(kmText('Chỉ lấy bố cục'),'只套用版面'),
+      T(kmText('Giữ danh sách và số ghế hiện tại, lấy phòng, khổ giấy, tiêu đề, nguyện văn trong tệp.'),'保留目前名單與座號，套用檔案中的場地、紙張、表頭與愿文。'),()=>drvOpen(f,false));
+  opt(T(kmText('Mở trọn phiên cũ'),'完整開啟舊工作檔'),
+      T(kmText('Hiện cả danh sách lúc lưu và tạm ngừng đồng bộ với Sheet.'),'連同當時名單一併開啟，並暫停與試算表同步。'),()=>drvOpen(f,true));
 }
 async function drvOpen(f,full){
-  const box=$('#dlist'); drvNote(box,T('Đang mở…','開啟中…'));
+  const box=$('#dlist'); drvNote(box,T(kmText('Đang mở…'),'開啟中…'));
   try{
     const r=await call({action:'fget',id:f.id});
     let d=null; try{ d=JSON.parse(r.text); }catch(e){}
-    if(!d||typeof d!=='object') throw GsErr('Tệp không đọc được','這個檔案讀不出來');
+    if(!d||typeof d!=='object') throw GsErr(kmText('Tệp không đọc được'),'這個檔案讀不出來');
     while(GS.busy) await new Promise(z=>setTimeout(z,150));    // đợi lượt đồng bộ đang chạy xong
     if(full){
       const w=pendingWork(), n=w.changes.length+w.edits.length+w.added.length+w.del.length;
-      if(n) throw GsErr(`Còn ${n} thay đổi chưa ghi lên Sheet, ghi xong rồi mở lại`,`還有 ${n} 項變更尚未寫回試算表，請先寫回`);
+      if(n) throw GsErr(kmMsg("Còn # thay đổi chưa ghi lên Sheet, ghi xong rồi mở lại", n),`還有 ${n} 項變更尚未寫回試算表，請先寫回`);
       GS.hold=true;
     }else{ d.people=S.people; delete d.seats; delete d.seatLang; }
     d.lang=S.lang; d.view=S.view;
@@ -6693,8 +6729,8 @@ async function drvOpen(f,full){
     uid=Math.max(uid,...S.people.map(p=>(+p.id||0)+1));        // người thêm sau không trùng số với người trong tệp
     if(full) DRV={id:r.id,name:r.name,t:r.t};
     paintDrv(); if(GS.hold) showHold();
-    drvClose(); toast(T('Đã mở ','已開啟 ')+r.name);
-  }catch(e){ drvClose(); drvErr(e,'Không mở được: ','無法開啟：'); }
+    drvClose(); toast(T(kmText('Đã mở '),'已開啟 ')+r.name);
+  }catch(e){ drvClose(); drvErr(e,kmText('Không mở được: '),'無法開啟：'); }
 }
 $('#dClose').onclick=drvClose;
 dmask.onclick=e=>{ if(e.target===dmask) drvClose(); };
@@ -6732,8 +6768,8 @@ window.addEventListener('online',()=>tick());
 
 setRole('local');
 paintLabels();
-if(!GS_URL) show('err',()=>T('Chưa cài link Apps Script','尚未設定 Apps Script 連結'),()=>T('Sửa GS_URL trong mã nguồn','請在原始碼中設定 GS_URL'));
-else show('',()=>T('Chưa đăng nhập','尚未登入'),()=>T('Bấm "Đăng nhập" để nhập mã','請按「登入」輸入代碼'));
+if(!GS_URL) show('err',()=>T(kmText('Chưa cài link Apps Script'),'尚未設定 Apps Script 連結'),()=>T(kmText('Sửa GS_URL trong mã nguồn'),'請在原始碼中設定 GS_URL'));
+else show('',()=>T(kmText('Chưa đăng nhập'),'尚未登入'),()=>T(kmText('Bấm "Đăng nhập" để nhập mã'),'請按「登入」輸入代碼'));
 setInterval(tick,TICK_MS);
 })();
 </script>
@@ -6754,18 +6790,18 @@ const BANDS = 5;
 const GUIDE = '#c0362c';        // đường chia khoảng và khung viền: đỏ, để khỏi lẫn với đường điều chỉnh
 
 const T = {
-  copied:n=>zh()?`已複製 ${n} 格。`:`Đã chép ${n} ô.`,
-  cutN:  n=>zh()?`已剪下 ${n} 格。`:`Đã cắt ${n} ô.`,
-  pasted:n=>zh()?`已貼上 ${n} 格。`:`Đã dán ${n} ô.`,
-  cleared:n=>zh()?`已清除 ${n} 格的文字。`:`Đã xoá chữ trong ${n} ô.`,
-  noSel: ()=>zh()?'尚未選取格子。':'Chưa chọn ô nào.',
-  noCaret:()=>zh()?'請先點選一格再貼上。':'Bấm vào một ô trước khi dán.',
-  empty: ()=>zh()?'剪貼簿是空的。':'Bộ nhớ tạm đang trống.',
-  blank: ()=>zh()?'所選格子本來就是空的。':'Các ô đã chọn vốn đã trống.',
-  wTitle:()=>zh()?'標題字徑已縮小以容納於紙面。':'Cỡ tiêu đề đã thu lại cho vừa giấy.',
-  tag:   ()=>zh()?'標題':'tiêu đề',
-  thCols:()=>zh()?'行':'Hàng',
-  thChars:()=>zh()?'字':'Chữ'
+  copied:n=>zh()?`已複製 ${n} 格。`:kmMsg("Đã chép # ô.", n),
+  cutN:  n=>zh()?`已剪下 ${n} 格。`:kmMsg("Đã cắt # ô.", n),
+  pasted:n=>zh()?`已貼上 ${n} 格。`:kmMsg("Đã dán # ô.", n),
+  cleared:n=>zh()?`已清除 ${n} 格的文字。`:kmMsg("Đã xoá chữ trong # ô.", n),
+  noSel: ()=>zh()?'尚未選取格子。':kmText('Chưa chọn ô nào.'),
+  noCaret:()=>zh()?'請先點選一格再貼上。':kmText('Bấm vào một ô trước khi dán.'),
+  empty: ()=>zh()?'剪貼簿是空的。':kmText('Bộ nhớ tạm đang trống.'),
+  blank: ()=>zh()?'所選格子本來就是空的。':kmText('Các ô đã chọn vốn đã trống.'),
+  wTitle:()=>zh()?'標題字徑已縮小以容納於紙面。':kmText('Cỡ tiêu đề đã thu lại cho vừa giấy.'),
+  tag:   ()=>zh()?'標題':kmText('tiêu đề'),
+  thCols:()=>zh()?'行':kmText('Hàng'),
+  thChars:()=>zh()?'字':kmText('Chữ')
 };
 
 let sel = [], caret = null, anchor = null, last = null;
@@ -6951,7 +6987,7 @@ let mCache = {};
 function glyphBox(ch,fam){
   const k=fam+'|'+ch;
   if(mCache[k]) return mCache[k];
-  mCanvas.font='100px '+fam;
+  mCanvas.font='100px KhmerSiemreap, '+fam;
   mCanvas.textAlign='left'; mCanvas.textBaseline='alphabetic';
   const m=mCanvas.measureText(ch);
   const a=m.actualBoundingBoxAscent, d=m.actualBoundingBoxDescent;
@@ -7042,7 +7078,7 @@ function toSVG(cfg,ops,extra){
     const op=(o.op!==undefined&&o.op<1)?' opacity="'+o.op+'"':'';
     if(o.k==='text')
       p.push('<text transform="translate('+rr(o.x)+' '+rr(o.y)+') scale('+rr(o.sx)+' '+rr(o.sy)+')"'+
-             ' font-family="'+esc(o.font).replace(/"/g,'&quot;')+'" font-size="'+rr(o.size)+'"'+
+             ' font-family="KhmerSiemreap, '+esc(o.font).replace(/"/g,'&quot;')+'" font-size="'+rr(o.size)+'"'+
              ' fill="'+o.c+'" fill-opacity="'+o.op+'" text-anchor="start">'+esc(o.ch)+'</text>');
     else if(o.k==='rect')
       p.push('<rect x="'+rr(o.x)+'" y="'+rr(o.y)+'" width="'+rr(o.w)+'" height="'+rr(o.h)+
@@ -7264,10 +7300,10 @@ function drawGuides(cfg,L){
   if(!cfg.outline){ q('klGuides').innerHTML=''; return; }   // tắt Lề viền thì giấu luôn đường điều chỉnh
   const pct=v=>(v/cfg.ph)*100;
   q('klGuides').innerHTML=
-    '<div class="klh" data-m="top" title="'+esc(L1('Lề trên'))+'" style="top:'+pct(L.topY)+'%">'+
+    '<div class="klh" data-m="top" title="'+esc(L1(kmText('Lề trên')))+'" style="top:'+pct(L.topY)+'%">'+
       '<i>'+mm(L.topY)+'</i></div>'+
     '<div class="klline" style="top:'+pct(cfg.ph-L.botY)+'%"></div>'+
-    '<div class="klh" data-m="bot" title="'+esc(L1('Lề dưới tối thiểu'))+'" style="top:'+pct(cfg.ph-cfg.marginB)+'%">'+
+    '<div class="klh" data-m="bot" title="'+esc(L1(kmText('Lề dưới tối thiểu')))+'" style="top:'+pct(cfg.ph-cfg.marginB)+'%">'+
       '<i>'+mm(cfg.marginB)+'</i></div>';
 }
 
@@ -7311,7 +7347,7 @@ function draw(){
   q('klWarn').textContent = L.warn || '';
 
   const lb1=q('klLb1');
-  if(lb1) lb1.textContent = L1('Khoảng 1') + (cfg.titleOn?' · '+T.tag():'');
+  if(lb1) lb1.textContent = L1(kmText('Khoảng 1')) + (cfg.titleOn?' · '+T.tag():'');
   q('klB1c').disabled=cfg.titleOn; q('klB1h').disabled=cfg.titleOn;
   q('klThCols').textContent=T.thCols(); q('klThChars').textContent=T.thChars();
 
@@ -7358,7 +7394,7 @@ q('klSqOff').onclick=()=>{ sel.forEach(k=>{ delete K().squeezed[k]; }); pushHist
 const bind=(id,fn)=>{ const el=q(id); if(el) el.onclick=fn; };   // mấy nút này đã rút khỏi bảng điều khiển
 bind('klClear',()=>{
   if(!Object.keys(K().cells).length) return;
-  if(!confirm(zh()?'清除愿文上的全部文字？':'Xoá toàn bộ chữ đã gõ trong nguyện văn?')) return;
+  if(!confirm(zh()?'清除愿文上的全部文字？':kmText('Xoá toàn bộ chữ đã gõ trong nguyện văn?'))) return;
   K().cells={}; K().squeezed={}; pushHist(); draw();
 });
 bind('klCopy', ()=>{ copySel(); q('klIme').focus({preventScroll:true}); });

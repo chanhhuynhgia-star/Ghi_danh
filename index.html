@@ -1472,6 +1472,7 @@ html:lang(zh) :is(body,.note,.warn,#pagewarn,#klClipNote,#amNote,#fdir){line-hei
 <div id="lhmask"><div id="lhbox"></div></div>
 <div id="pdfmask"><div id="pdfbox">
   <h3>Lưu thành PDF</h3>
+  <p class="note" id="pdfRegInfo" hidden></p>
   <div id="pdfmapopts">
     <div class="pt">Tuỳ chọn khi in sơ đồ</div>
     <div class="row po" data-k="stage"><label>In 佛座 và 講台</label><input type="checkbox" id="printStage" checked></div>
@@ -3337,6 +3338,23 @@ $('#statCopy').onclick=()=>{
   });
 };
 
+function registrationData(zh){
+  const hasTeam=S.people.some(q=>(q.team||'').trim());   // chưa dùng tới thì khỏi in cho đỡ chật
+  const hasNote=S.people.some(q=>(q.note||'').trim());
+  const H = zh ? ['座號','姓名','性別','經理代號','翻譯','教材','電話']
+               : ['Số ghế','Họ tên','Giới tính','GVCN','Phiên dịch','Tài liệu','Điện thoại'];
+  if(hasTeam) H.push(zh?'組別':'Tổ');
+  if(hasNote) H.push(zh?'備註':'Ghi chú');
+  const rows=S.people.map(q=>{
+    const row=[q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':'Nam'):q.sex==='f'?(zh?'坤':'Nữ'):''),
+     q.gvcn||'', q.interp||'', q.doc||'', q.ph?String(q.ph):''];
+    if(hasTeam) row.push(q.team||'');
+    if(hasNote) row.push(q.note||'');
+    return row;
+  });
+  return {headers:H,rows,hasTeam,hasNote,zh};
+}
+
 function fitForPrint(){                       // dựng riêng một vùng in cho sơ đồ và danh sách
   const pa=$('#printarea'); if(!pa) return;
   pa.innerHTML=''; document.body.classList.remove('pmode');
@@ -3397,20 +3415,11 @@ function fitForPrint(){                       // dựng riêng một vùng in ch
     document.body.classList.add('pmode');
   } else if(S.view==='reg'){
     const t=document.createElement('table'); t.className='ptable';
-    const hasTeam=S.people.some(q=>(q.team||'').trim());   // chưa dùng tới thì khỏi in cho đỡ chật
-    const hasNote=S.people.some(q=>(q.note||'').trim());
-    const H = zh ? ['座號','姓名','性別','經理代號','翻譯','教材','電話']
-                 : ['Số ghế','Họ tên','Giới tính','GVCN','Phiên dịch','Tài liệu','Điện thoại'];
-    if(hasTeam) H.push(zh?'組別':'Tổ');
-    if(hasNote) H.push(zh?'備註':'Ghi chú');
+    const {headers:H,rows}=registrationData(zh);
     t.innerHTML='<thead><tr>'+H.map(x=>`<th>${x}</th>`).join('')+'</tr></thead>';
     const tb=document.createElement('tbody');
-    S.people.forEach(q=>{
+    rows.forEach(row=>{
       const tr=document.createElement('tr');
-      const row=[q.seat||'', q.name||'', (q.sex==='m'?(zh?'乾':'Nam'):q.sex==='f'?(zh?'坤':'Nữ'):''),
-       q.gvcn||'', q.interp||'', q.doc||'', q.ph?String(q.ph):''];
-      if(hasTeam) row.push(q.team||'');
-      if(hasNote) row.push(q.note||'');
       row.forEach(v=>{ const td=document.createElement('td'); td.textContent=v; tr.appendChild(td); });
       tb.appendChild(tr);
     });
@@ -3431,7 +3440,11 @@ function openPdf(){
   $('#pdfDl').textContent=zh?'下載向量 PDF':'Tải PDF vector';
   $('#pdfguides').style.display = S.view==='print' ? 'flex' : 'none';
   $('#pdfmapopts').style.display = S.view==='map' ? 'block' : 'none';
-  $('#pdfDl').style.display = (S.view==='print'||S.view==='map') ? '' : 'none';
+  $('#pdfDl').style.display = ['print','map','reg'].includes(S.view) ? '' : 'none';
+  $('#pdfRegInfo').hidden=S.view!=='reg';
+  if(S.view==='reg') $('#pdfRegInfo').textContent=zh
+    ? `匯出全部 ${S.people.length} 筆，依輸入順序自動分成 A4 直式頁面。`
+    : `Xuất toàn bộ ${S.people.length} dòng theo thứ tự nhập, tự chia trang A4 dọc.`;
   if(S.view==='map' && window.PMPREV) PMPREV(null);
   $('#pdfsizeline').innerHTML =
     (S.lang==='zh'?'紙張尺寸請選 ':'Khổ giấy để ')+'<b id="pdfsize"></b>';
@@ -3447,7 +3460,7 @@ $('#bPrint').onclick=openPdf;
 $('#pdfCancel').onclick=()=>pdfmask.classList.remove('on');
 pdfmask.onclick=e=>{ if(e.target===pdfmask) pdfmask.classList.remove('on'); };
 $('#printGuides').onchange=()=>{ S.printGuides=$('#printGuides').checked; render(); };
-/* ---------- Tải PDF thẳng, không qua hộp thoại in: danh sách và sơ đồ dùng chữ vector ---------- */
+/* ---------- Tải PDF thẳng, không qua hộp thoại in: ghi danh, danh sách và sơ đồ dùng chữ vector ---------- */
 function loadLib(src,ok){
   return ok() ? Promise.resolve() : new Promise((res,rej)=>{
     const sc=document.createElement('script'); sc.src=src; sc.onload=()=>res(); sc.onerror=()=>rej(new Error(src)); document.head.appendChild(sc);
@@ -3462,7 +3475,12 @@ function downloadBlobPdf(bytes,filename='danh-sach-can-khon.pdf'){
 }
 async function downloadPdf(){
   const zh=S.lang==='zh', btn=$('#pdfDl'), lab=btn.textContent;
-  if(S.view!=='print'&&S.view!=='map') return;
+  if(!['print','map','reg'].includes(S.view)) return;
+  const registration=S.view==='reg'?registrationData(zh):null;
+  if(registration && !registration.rows.length){
+    toast(zh?'沒有可匯出的資料。':'Không có dòng nào để xuất.');
+    return;
+  }
   btn.disabled=true; btn.textContent=zh?'正在產生 PDF…':'Đang tạo PDF…';
   const box=document.createElement('div'); box.className='pdfrender'+(S.printGuides?' guides':'');
   box.setAttribute('translate','no');
@@ -3472,10 +3490,13 @@ async function downloadPdf(){
       loadLib('lib/pdf-lib.min.js',()=>!!window.PDFLib),
       loadLib('lib/fontkit.umd.min.js',()=>!!window.fontkit)
     ]);
-    const {exportRoster,exportMap}=await import('./lib/roster-pdf.js?v=2');
+    const {exportRoster,exportMap,exportRegistration}=await import('./lib/roster-pdf.js?v=3');
     await document.fonts.ready;
     if(S.view!==view) return;
-    if(view==='print'){
+    if(registration){
+      const bytes=await exportRegistration(registration,userFontBufs);
+      downloadBlobPdf(bytes,'danh-sach-ghi-danh.pdf');
+    }else if(view==='print'){
       render();
       if(!LAST.cells.length) throw Error('Empty layout');
       const cut=cutX();

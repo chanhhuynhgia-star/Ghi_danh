@@ -4184,7 +4184,11 @@ function renderReg(){
       fillRows(); upd();
       toast(zh?`已排 ${ok} 個座號。`:kmMsg("Đã xếp số cho # người.", ok));
     });
-    mk(zh?'清除座號':kmText('Bỏ số ghế'),()=>{ snap(); picked().forEach(p=>p.seat=null); fillRows(); upd(); });
+    mk(zh?'清除座號':kmText('Bỏ số ghế'),()=>{
+      const assigned=picked().filter(p=>p.seat);
+      if(!confirmSeatRemoval(assigned)) return;
+      snap(); assigned.forEach(p=>p.seat=null); fillRows(); upd();
+    });
     if(mayDel()){
       mk(zh?`匯出已選 ${n} 人`:kmMsg("Xuất # người đã chọn", n),()=>exportRegXls(picked()));
       mk(zh?'刪除':kmText('Xoá'),()=>{
@@ -4248,7 +4252,7 @@ function renderReg(){
       si.addEventListener('blur',()=>setTimeout(hideSeatPop,120));
       si.addEventListener('input',()=>hideSeatPop());
       si.onchange=()=>{
-        const ok=assignSeat(p, si.value===''?null:+si.value);
+        const ok=assignSeat(p, si.value.trim()===''?null:+si.value);
         if(!ok){ si.value=p.seat||''; return; }
         fillRows(); upd();
       };
@@ -4271,7 +4275,14 @@ function renderReg(){
       sel.classList.toggle('nosex',!p.sex);
       if(!p.sex) sel.title=zh?'未填性別：請先詢問再選，才能排座位':kmText('Chưa rõ nam hay nữ: hỏi lại rồi chọn thì mới xếp ghế được');
       if(!mayInfo()){ sel.disabled=true; sel.classList.add('ro'); }
-      sel.onchange=()=>{ p.sex=sel.value; p.seat=null; buildQuick(); fillRows(); upd(); };
+      sel.onchange=()=>{
+        if(sel.value===p.sex) return;
+        if(p.seat){
+          if(!confirmSeatRemoval([p])){ sel.value=p.sex; return; }
+          snap();
+        }
+        p.sex=sel.value; p.seat=null; buildQuick(); fillRows(); upd();
+      };
       tdS.appendChild(sel); tr.appendChild(tdS);
 
       tr.appendChild(mkText('gvcn','12%'));
@@ -4390,8 +4401,25 @@ function toast(msg){
   el.textContent=msg; el.classList.add('on');
   clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),2800);
 }
+function confirmSeatRemoval(assigned){
+  const zh=S.lang==='zh';
+  if(assigned.length>1){
+    const n=assigned.length;
+    return window.confirm(zh ? `確定清除所選 ${n} 位學員的座號嗎？`
+      : kmMsg('Bỏ số ghế của # lớp viên đã chọn?',n));
+  }
+  const p=assigned[0];
+  if(!p?.seat) return false;
+  const name=String(p.name||'').trim() || (zh?'（未填姓名）':kmText('(chưa có tên)'));
+  return window.confirm(zh ? `確定取消「${name}」的座號 ${p.seat} 嗎？`
+    : kmMsg('Bỏ số ghế # của #?',p.seat,name));
+}
 function assignSeat(p,k){
-  if(k===null||isNaN(k)){ snap(); p.seat=null; return true; }
+  if(k===null){
+    if(!confirmSeatRemoval([p])) return false;
+    snap(); p.seat=null; return true;
+  }
+  if(!Number.isFinite(k)) return false;
   if(!p.sex){ toast(noSexMsg(p)); return false; }   // chưa rõ nam nữ thì chưa xếp ghế
   k=clamp(Math.round(k),1,400);
   if(k>seatMax(p.sex)){                       // số lớn hơn số ghế thì nới số ghế ra
@@ -4959,10 +4987,7 @@ function renderMap(){
       seat.addEventListener('click',()=>{
         if(mapSelMode) return;                    // đang chọn ghế thì không xếp người
         if(p){
-          const name=String(p.name||'').trim() || (zh?'（未填姓名）':kmText('(chưa có tên)'));
-          const message=zh ? `確定取消「${name}」的座號 ${num} 嗎？`
-                           : kmMsg('Bỏ số ghế # của #?',num,name);
-          if(!window.confirm(message)) return;
+          if(!confirmSeatRemoval([p])) return;
           snap(); p.seat=null; pickedId=p.id;
         }
         else if(pickedId){
